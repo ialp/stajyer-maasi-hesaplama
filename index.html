@@ -196,7 +196,8 @@
   </section>
 
   <p class="not yazdirma">Hesap: aylık ücret ÷ 30 × devamsızlık günü, aylık ücretten düşülür. Devlet katkısı, öğrenciye ödenen tutarın yasal alt sınıra (%30 veya %50) denk gelen kısmı üzerinden hesaplanır; ilgili eğitim yılı için uzatma kararı varsa ödenir, kamu kurumlarına ödenmez. Bilgiler yalnızca bu tarayıcıda saklanır, hiçbir yere gönderilmez.</p>
-  <footer class="not yazdirma">Açık kaynaklı ve ücretsizdir. MIT lisansıyla isteyen istediği gibi kullanabilir, değiştirebilir ve paylaşabilir. <a id="kaynak" hidden>Kaynak kod GitHub'da</a></footer>
+  <footer class="not yazdirma">Açık kaynaklı ve ücretsizdir. MIT lisansıyla isteyen istediği gibi kullanabilir, değiştirebilir ve paylaşabilir.<br>
+    İndirin, geliştirmek isteyen geliştirsin: <a href="https://github.com/ialp/stajyer-maasi-hesaplama">GitHub deposu</a> · <a href="https://github.com/ialp/stajyer-maasi-hesaplama/archive/refs/heads/main.zip">ZIP olarak indir</a> · <a href="https://github.com/ialp">GitHub profilim (ialp)</a></footer>
 </main>
 
 <script>
@@ -586,14 +587,6 @@ $("indir").addEventListener("click", () => {
     ...liste.map((k, i) => { const s = hesapla(k, aylik); return [i + 1, k.ad, k.soyad, k.gun || "0", k.calisan || { az: "20'den az", cok: "20 ve üzeri" }[$("calisan").value] || "", duz(aylik), duz(s.kesinti), duz(s.odenecek), duz(s.katki), duz(s.kalan)]; })
   ]);
 });
-
-// GitHub Pages'te yayınlanınca kaynak kod bağlantısı adresten otomatik oluşur
-(() => {
-  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
-  if (!m) return;
-  $("kaynak").href = `https://github.com/${m[1]}/${location.pathname.split("/")[1] || m[1] + ".github.io"}`;
-  $("kaynak").hidden = false;
-})();
 
 /* ---------- Açılış: yıl ve ay bugünden otomatik gelir ---------- */
 (() => {
