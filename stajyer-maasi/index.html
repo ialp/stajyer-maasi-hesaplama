@@ -33,17 +33,19 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
   #mesaj { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; background: var(--vurgu-acik); border-radius: 6px; padding: 10px 14px; margin-top: 14px; }
   #mesaj.hata { background: var(--hata-acik); color: var(--hata); }
   #mesaj[hidden], [hidden] { display: none !important; }
-  .ekle { display: grid; grid-template-columns: 1fr 1fr 130px 140px auto; gap: 10px; align-items: end; margin-bottom: 18px; }
+  .ekle { display: grid; grid-template-columns: 1fr 1fr 1.3fr 115px 130px auto; gap: 10px; align-items: end; margin-bottom: 18px; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th { text-align: left; font-size: .85rem; color: var(--soluk); padding: 8px 6px; border-bottom: 2px solid var(--yazi); }
   th.sayi { white-space: normal; vertical-align: bottom; max-width: 170px; }
   th { vertical-align: bottom; }
   td { padding: 5px 6px; border-bottom: 1px solid var(--cizgi); }
-  td input { border-color: transparent; padding: 7px 8px; background: transparent; }
-  td input:hover { border-color: #93a6ac; }
-  td input:focus { background: #fff; border-color: var(--vurgu); }
+  td input, td textarea { border-color: transparent; padding: 7px 8px; background: transparent; }
+  td textarea { display: block; margin: 0; min-height: 0; resize: none; overflow: hidden; line-height: 1.35; field-sizing: content; width: 100%; min-width: 0; }
+  td input:hover, td textarea:hover { border-color: #93a6ac; }
+  td input:focus, td textarea:focus { background: #fff; border-color: var(--vurgu); }
   .sayi { text-align: right; white-space: nowrap; }
-  .gun { width: 120px; }
+  .gun { width: 92px; }
+  #tablo th:nth-child(4) { width: 21%; }
   .gun input { text-align: right; }
   .sira { width: 40px; color: var(--soluk); }
   .odenecek { font-weight: 700; }
@@ -54,14 +56,14 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
   #bos { color: var(--soluk); padding: 20px 0; margin: 0; }
   #yazdirBilgi { display: none; }
 
-  @media screen and (max-width: 1000px) {
+  @media screen and (max-width: 1100px) {
     .ekle { grid-template-columns: 1fr 1fr; }
     thead { display: none; }
     table, tbody, tfoot { display: block; }
     tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
     td { border: 0; padding: 3px 0; width: auto; }
     td[data-ad]::before { content: attr(data-ad); display: block; font-size: .8rem; font-weight: 400; color: var(--soluk); }
-    td input { border-color: var(--cizgi); }
+    td input, td textarea { border-color: var(--cizgi); }
     .sira { display: none; }
     .gun { width: auto; }
     .gun input { text-align: left; }
@@ -74,8 +76,9 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
   }
   @media print {
     @page { size: A4 landscape; margin: 12mm; }
+    .isletmesiz tbody td:nth-child(4), .isletmesiz th:nth-child(4), .isletmesiz .isl { display: none; }
     #yazdirBilgi { display: block; margin: 0 0 14px; }
-    td input { border: 0 !important; padding: 2px 0; background: none !important; }
+    td input, td textarea { border: 0 !important; padding: 2px 0; background: none !important; }
     tr { break-inside: avoid; }
     tfoot { display: table-row-group; }
   }
@@ -122,11 +125,11 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
         <button type="button" id="sablon">Boş şablon indir</button>
         <input type="file" id="dosya" accept=".xlsx,.csv,.txt" hidden>
       </div>
-      <p class="not">Dosyayı buraya sürükleyip bırakabilirsiniz. Sütunlar: Ad, Soyad, Devamsızlık (gün), Çalışan sayısı.</p>
+      <p class="not">Dosyayı buraya sürükleyip bırakabilirsiniz. Sütunlar: Ad, Soyad, İşletme (isteğe bağlı), Devamsızlık (gün), Çalışan sayısı.</p>
     </div>
     <details>
       <summary>Excel'den kopyalayıp yapıştır</summary>
-      <textarea id="yapistir" aria-label="Yapıştırılacak liste" placeholder="Ayşe&#9;Yılmaz&#9;2&#9;12&#10;Mehmet&#9;Demir&#9;0&#9;45"></textarea>
+      <textarea id="yapistir" aria-label="Yapıştırılacak liste" placeholder="Ayşe&#9;Yılmaz&#9;Örnek Elektrik&#9;2&#9;12&#10;Mehmet&#9;Demir&#9;Örnek Oto&#9;0&#9;45"></textarea>
       <button type="button" id="aktar">Listeyi aktar</button>
     </details>
     <div id="mesaj" role="status" hidden><span id="mesajYazi"></span><button type="button" class="metin" id="geriAl">Geri al</button></div>
@@ -138,6 +141,7 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
     <form class="ekle yazdirma" id="ekleForm">
       <label>Ad <input id="yeniAd" autocomplete="off"></label>
       <label>Soyad <input id="yeniSoyad" autocomplete="off"></label>
+      <label>İşletme (isteğe bağlı) <input id="yeniIsletme" autocomplete="off"></label>
       <label>Devamsızlık <input id="yeniGun" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label>Çalışan sayısı <input id="yeniCalisan" inputmode="numeric" autocomplete="off"></label>
       <button>Stajyer ekle</button>
@@ -145,12 +149,12 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
     <p id="bos">Liste boş. Dosya yükleyin ya da yukarıdan tek tek ekleyin.</p>
     <table id="tablo" hidden>
       <thead><tr>
-        <th class="sira">No</th><th>Ad</th><th>Soyad</th><th class="gun sayi">Devamsızlık</th><th class="gun sayi">Çalışan sayısı</th>
+        <th class="sira">No</th><th>Ad</th><th>Soyad</th><th>İşletme</th><th class="gun sayi">Devamsızlık</th><th class="gun sayi">Çalışan sayısı</th>
         <th class="sayi">Kesinti</th><th class="sayi">Öğrenciye ödenecek miktar (dekont)</th><th class="sayi">Devlet katkısı</th><th class="sayi">İşletmeye kalan</th><th class="yazdirma"></th>
       </tr></thead>
       <tbody id="govde"></tbody>
       <tfoot><tr>
-        <td colspan="3" id="topKisi"></td><td class="sayi" data-ad="Toplam gün" id="topGun"></td><td class="bosluk"></td>
+        <td colspan="3" id="topKisi"></td><td class="bosluk isl"></td><td class="sayi" data-ad="Toplam gün" id="topGun"></td><td class="bosluk"></td>
         <td class="sayi" data-ad="Toplam kesinti" id="topKesinti"></td><td class="sayi" data-ad="Toplam dekont" id="topOdenecek"></td><td class="sayi" data-ad="Toplam devlet katkısı" id="topKatki"></td><td class="sayi" data-ad="Toplam işletmeye kalan" id="topKalan"></td><td class="yazdirma"></td>
       </tr></tfoot>
     </table>
@@ -278,7 +282,7 @@ function yukle() {
   try {
     const k = JSON.parse(localStorage.getItem(KAYIT));
     if (!k) return;
-    liste = Array.isArray(k.liste) ? k.liste.map(x => ({ calisan: "", ...x })) : [];
+    liste = Array.isArray(k.liste) ? k.liste.map(x => ({ isletme: "", calisan: "", ...x })) : [];
     asgariler = k.asgariler || {};
     // Önceki sürümün kayıtları düz sayıydı
     for (const y in asgariler) if (typeof asgariler[y] === "number") asgariler[y] = { tutar: asgariler[y], dosya: null };
@@ -313,15 +317,15 @@ function guncelle() {
   let tGun = 0, tKes = 0, tOde = 0, tKat = 0, tKal = 0, hatali = 0;
   [...$("govde").rows].forEach((tr, i) => {
     const s = hesapla(liste[i], aylik), bozuk = Number.isNaN(s.gun);
-    tr.cells[3].classList.toggle("hatali", bozuk);
-    tr.cells[3].firstChild.setAttribute("aria-invalid", bozuk);
+    tr.cells[4].classList.toggle("hatali", bozuk);
+    tr.cells[4].firstChild.setAttribute("aria-invalid", bozuk);
     const cBozuk = calisanOku(liste[i].calisan) === null;
-    tr.cells[4].classList.toggle("hatali", cBozuk);
-    tr.cells[4].firstChild.setAttribute("aria-invalid", cBozuk);
-    tr.cells[5].textContent = s.kesinti === null ? "–" : para(s.kesinti);
-    tr.cells[6].textContent = bozuk ? "Günü düzeltin" : s.odenecek === null ? "–" : para(s.odenecek);
-    tr.cells[7].textContent = s.katki === null ? "–" : para(s.katki);
-    tr.cells[8].textContent = s.kalan === null ? "–" : para(s.kalan);
+    tr.cells[5].classList.toggle("hatali", cBozuk);
+    tr.cells[5].firstChild.setAttribute("aria-invalid", cBozuk);
+    tr.cells[6].textContent = s.kesinti === null ? "–" : para(s.kesinti);
+    tr.cells[7].textContent = bozuk ? "Günü düzeltin" : s.odenecek === null ? "–" : para(s.odenecek);
+    tr.cells[8].textContent = s.katki === null ? "–" : para(s.katki);
+    tr.cells[9].textContent = s.kalan === null ? "–" : para(s.kalan);
     if (bozuk) hatali++; else { tGun += s.gun; tKes += s.kesinti || 0; tOde += s.odenecek || 0; tKat += s.katki || 0; tKal += s.kalan || 0; }
   });
   $("topKisi").textContent = `Toplam ${liste.length} stajyer` + (hatali ? ` (${hatali} satır hatalı, toplama katılmadı; gün 0-${AY_GUNU} arası olmalı)` : "");
@@ -331,6 +335,7 @@ function guncelle() {
   const katkiYok = aylik === null || liste.some(k => !Number.isNaN(gunOku(k.gun)) && katkiPayi(k) === null);
   $("topKatki").textContent = katkiYok ? "–" : para(yuvarla(tKat));
   $("topKalan").textContent = katkiYok ? "–" : para(yuvarla(tKal));
+  $("tablo").classList.toggle("isletmesiz", !liste.some(k => k.isletme));
   $("bos").hidden = liste.length > 0;
   $("tablo").hidden = $("islemler").hidden = liste.length === 0;
   kaydet();
@@ -341,13 +346,15 @@ function ciz() {
   liste.forEach((kisi, i) => {
     const tr = govde.insertRow();
     const no = tr.insertCell(); no.className = "sira"; no.textContent = i + 1;
-    [["ad", "Ad"], ["soyad", "Soyad"], ["gun", "Devamsızlık"], ["calisan", "Çalışan sayısı"]].forEach(([alan, etiket]) => {
-      const td = tr.insertCell(), inp = document.createElement("input");
+    [["ad", "Ad"], ["soyad", "Soyad"], ["isletme", "İşletme"], ["gun", "Devamsızlık"], ["calisan", "Çalışan sayısı"]].forEach(([alan, etiket]) => {
+      const td = tr.insertCell(), sayisal = alan === "gun" || alan === "calisan";
+      const inp = document.createElement(sayisal ? "input" : "textarea");  // Uzun adlar alt satıra geçer
       td.dataset.ad = etiket;
-      if (alan === "gun" || alan === "calisan") { td.className = "gun"; inp.inputMode = "decimal"; }
+      if (sayisal) { td.className = "gun"; inp.inputMode = "decimal"; }
+      else { inp.rows = 1; inp.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); }); }
       inp.value = kisi[alan];
       inp.setAttribute("aria-label", `${i + 1}. stajyer, ${etiket}`);
-      inp.addEventListener("input", () => { kisi[alan] = inp.value; guncelle(); });
+      inp.addEventListener("input", () => { kisi[alan] = inp.value.replace(/\n/g, " "); guncelle(); });
       td.append(inp);
     });
     const kes = tr.insertCell(); kes.className = "sayi"; kes.dataset.ad = "Kesinti";
@@ -384,7 +391,7 @@ function adBol(tam) {
 }
 function kisilereCevir(satirlar) {
   satirlar = satirlar.map(r => Array.from(r, h => String(h ?? "").trim())).filter(r => r.some(h => h));
-  let bas = -1, kAd = -1, kSoyad = -1, kGun = -1, kCalisan = -1, birlesik = false;
+  let bas = -1, kAd = -1, kSoyad = -1, kGun = -1, kCalisan = -1, kIsletme = -1, birlesik = false;
   for (let i = 0; i < Math.min(satirlar.length, 20) && bas < 0; i++) {
     const b = satirlar[i].map(sade);
     const soyadMi = h => /soyad|soyisim|soy isim/.test(h);
@@ -398,26 +405,28 @@ function kisilereCevir(satirlar) {
     kAd = birlesik ? ikisi : ad;
     kSoyad = soyad;
     kCalisan = b.findIndex(h => /(calisan|personel|isci) ?sayi|^(calisan|personel)$/.test(h));
+    kIsletme = b.findIndex(h => /isletme|isyeri|is yeri|firma|sirket|kurum/.test(h) && !/calisan|personel|sayi|kalan/.test(h));
     for (const desen of [/ozursuz/, /devamsiz/, /gelmedi/, /^gun/]) if (kGun < 0) kGun = b.findIndex(h => desen.test(h));
   }
   const kisiler = [];
   satirlar.slice(bas + 1).forEach(r => {
-    let ad, soyad, gun, calisan;
+    let ad, soyad, gun, calisan, isletme = "";
     if (bas >= 0) {
-      ad = r[kAd] || ""; soyad = birlesik ? "" : r[kSoyad] || ""; gun = kGun < 0 ? "" : r[kGun] || ""; calisan = kCalisan < 0 ? "" : r[kCalisan] || "";
+      ad = r[kAd] || ""; soyad = birlesik ? "" : r[kSoyad] || ""; gun = kGun < 0 ? "" : r[kGun] || ""; calisan = kCalisan < 0 ? "" : r[kCalisan] || ""; isletme = kIsletme < 0 ? "" : r[kIsletme] || "";
       if (birlesik) [ad, soyad] = adBol(ad);
     } else {
-      // Başlık yoksa: ilk iki metin ad ve soyad, ardından devamsızlık ve çalışan sayısı
+      // Başlık yoksa: ilk iki metin ad ve soyad, ardından varsa işletme, sonra devamsızlık ve çalışan sayısı
       const metin = r.map((h, i) => /\p{L}/u.test(h) ? i : -1).filter(i => i >= 0);
       if (!metin.length) return;
       ad = r[metin[0]]; soyad = "";
       let son = metin[0];
       if (metin[1] === metin[0] + 1) { son = metin[1]; soyad = r[son]; } else [ad, soyad] = adBol(ad);
+      if (/\p{L}/u.test((r[son + 1] || "").replace(/gün$/i, ""))) isletme = r[++son];
       gun = r[son + 1] || ""; calisan = r[son + 2] || "";
     }
     if (!ad && !soyad) return;
     if (/^(genel )?toplam/.test(sade(ad))) return;
-    kisiler.push({ ad, soyad, gun: String(gun).replace(/^(\d+)\.(\d+)$/, "$1,$2"), calisan });
+    kisiler.push({ ad, soyad, isletme, gun: String(gun).replace(/^(\d+)\.(\d+)$/, "$1,$2"), calisan });
   });
   return { kisiler, gunYok: bas >= 0 && kGun < 0 };
 }
@@ -544,19 +553,19 @@ $("ekleForm").addEventListener("submit", e => {
   e.preventDefault();
   const ad = $("yeniAd").value.trim(), soyad = $("yeniSoyad").value.trim();
   if (!ad && !soyad) { $("yeniAd").focus(); return; }
-  liste.push({ ad, soyad, gun: $("yeniGun").value.trim() || "0", calisan: $("yeniCalisan").value.trim() });
+  liste.push({ ad, soyad, isletme: $("yeniIsletme").value.trim(), gun: $("yeniGun").value.trim() || "0", calisan: $("yeniCalisan").value.trim() });
   onceki = null; mesaj("");
   e.target.reset(); ciz(); $("yeniAd").focus();
 });
 $("temizle").addEventListener("click", () => listeDegistir([], "Liste temizlendi."));
-$("sablon").addEventListener("click", () => csvIndir("stajyer-sablon.csv", [["Ad", "Soyad", "Devamsızlık", "Çalışan sayısı"]]));
+$("sablon").addEventListener("click", () => csvIndir("stajyer-sablon.csv", [["Ad", "Soyad", "İşletme", "Devamsızlık", "Çalışan sayısı"]]));
 $("yazdir").addEventListener("click", () => window.print());
 $("indir").addEventListener("click", () => {
   const aylik = aylikUcret(), yil = $("yil").value, ay = String(Number($("ay").value) + 1).padStart(2, "0");
   const duz = n => n === null ? "" : n.toFixed(2).replace(".", ",");
   csvIndir(`stajyer-maas-${yil}-${ay}.csv`, [
-    ["No", "Ad", "Soyad", "Devamsızlık", "Çalışan sayısı", "Aylık ücret", "Kesinti", "Öğrenciye ödenecek miktar (dekont)", "Devlet katkısı", "İşletmeye kalan"],
-    ...liste.map((k, i) => { const s = hesapla(k, aylik); return [i + 1, k.ad, k.soyad, k.gun || "0", k.calisan || { az: "20'den az", cok: "20 ve üzeri" }[$("calisan").value] || "", duz(aylik), duz(s.kesinti), duz(s.odenecek), duz(s.katki), duz(s.kalan)]; })
+    ["No", "Ad", "Soyad", "İşletme", "Devamsızlık", "Çalışan sayısı", "Aylık ücret", "Kesinti", "Öğrenciye ödenecek miktar (dekont)", "Devlet katkısı", "İşletmeye kalan"],
+    ...liste.map((k, i) => { const s = hesapla(k, aylik); return [i + 1, k.ad, k.soyad, k.isletme, k.gun || "0", k.calisan || { az: "20'den az", cok: "20 ve üzeri" }[$("calisan").value] || "", duz(aylik), duz(s.kesinti), duz(s.odenecek), duz(s.katki), duz(s.kalan)]; })
   ]);
 });
 
