@@ -1,0 +1,7 @@
+title: Okul Araçları
+description: Öğretmenler ve okullar için ücretsiz, açık kaynaklı hesaplama ve takip araçları.
+timezone: Europe/Istanbul
+depo: https://github.com/ialp/stajyer-maasi-hesaplama
+profil: https://github.com/ialp
+google_dogrulama: ""   # Google Search Console'un verdiği kod buraya
+exclude: [README.md, LICENSE]
