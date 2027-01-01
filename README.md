@@ -1,0 +1,33 @@
+# Okul Araçları
+
+Öğretmenler ve okullar için ücretsiz, açık kaynaklı araçlar. Her şey tarayıcıda çalışır, girilen bilgiler bir sunucuya gönderilmez.
+
+## Yeni modül ekleme
+
+1. [`_sablon/index.html`](_sablon/index.html) dosyasının içeriğini kopyalayın.
+2. Depoda **Add file → Create new file** deyin, adına `yeni-modul/index.html` yazın. Klasör adı adres olur; küçük harf ve tire kullanın, Türkçe karakter kullanmayın.
+3. Şablonu yapıştırın, en üstteki bilgileri doldurup kaydedin.
+
+Modül birkaç dakika içinde menüye, ana sayfaya ve site haritasına kendiliğinden eklenir.
+
+| Alan | Ne işe yarar |
+|---|---|
+| `menu` | Menüdeki ve ana sayfadaki kısa ad |
+| `title` | Tarayıcı sekmesi ve Google başlığı |
+| `aciklama` | Ana sayfadaki ve Google'daki açıklama |
+| `sira` | Sıralama, küçük sayı önce gelir |
+| `modul: true` | Silinirse sayfa menüde ve ana sayfada görünmez |
+
+## Yeni yılın asgari ücretini girme
+
+[`stajyer-maasi/index.html`](stajyer-maasi/index.html) dosyasının başındaki listede yılın karşısına tutarı yazın, örneğin `2028 = 45.000,00`.
+
+## Dosyalar
+
+- `_config.yml`: site adı ve genel ayarlar
+- `_layouts/sayfa.html`: ortak menü, başlık ve alt bölüm
+- `assets/stil.css`: ortak görünüm
+
+## Katkı ve lisans
+
+İndirin, değiştirin, geliştirin. Hata bildirmek için Issue, katkı vermek için Pull request açabilirsiniz. Lisans: [MIT](LICENSE).
