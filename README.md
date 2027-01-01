@@ -14,9 +14,9 @@ Modül birkaç dakika içinde menüye, ana sayfaya ve site haritasına kendiliğ
 |---|---|
 | `menu` | Menüdeki ve ana sayfadaki kısa ad |
 | `title` | Tarayıcı sekmesi ve Google başlığı |
-| `aciklama` | Ana sayfadaki ve Google'daki açıklama |
-| `kategori` | Ana sayfadaki renkli sekme; ikinci kategori eklenince süzgeç düğmeleri çıkar |
-| `isler` | Ana sayfadaki kısa yollar; `hedef`, sayfadaki bir öğenin `id` değeridir |
+| `aciklama` | Google'daki açıklama |
+| `kisa` | Ana sayfadaki tek cümlelik açıklama |
+| `kategori` | Ana sayfadaki süzgeç düğmeleri; birden çok kategori varsa görünür |
 | `anahtar` | Aramada modülü bulduran ek kelimeler |
 | `sira` | Sıralama, küçük sayı önce gelir |
 | `modul: true` | Silinirse sayfa menüde ve ana sayfada görünmez |

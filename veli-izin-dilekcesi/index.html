@@ -1,0 +1,233 @@
+---
+layout: sayfa
+modul: true
+sira: 20
+kategori: Öğrenci işleri
+menu: Veli İzin Dilekçesi
+title: "Veli İzin Dilekçesi: Lise Öğrencileri İçin Doldur ve Yazdır"
+aciklama: "Lise öğrencileri için veli izin talebi dilekçesini doldurun ya da boş yazdırın. Yatay A4'e iki dilekçe sığar, Excel olarak da inebilir."
+kisa: Veli izin talebi dilekçesini doldurun ya da boş yazdırın.
+anahtar: izin, izin talebi, devamsızlık, mazeret, özür, öğrenci izni, veli, dilekçe örneği, form, xls
+---
+<style>
+  .duzen { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 24px; align-items: start; }
+  .duzen .alanlar { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .tam { grid-column: 1 / -1; }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend { font-weight: 600; font-size: .9rem; padding: 0; margin-bottom: 6px; }
+  fieldset label { display: flex; align-items: center; gap: 9px; font-weight: 400; font-size: 1rem; padding: 5px 0; }
+  fieldset input { width: auto; margin: 0; }
+  #uyari { color: var(--hata); margin: 0 0 14px; }
+  .onizleme { position: sticky; top: 16px; }
+
+  /* Kâğıt: bütün ölçüler milimetre. Ekranda --mm genişliğe göre küçülür, yazdırırken gerçek milimetre olur. */
+  .kap { container-type: inline-size; }
+  .kagit-a4 { --en: 210; --mm: calc(100cqw / var(--en)); display: flex; width: 100%; aspect-ratio: 210 / 297; background: #fff; color: #000; box-shadow: 0 2px 14px rgb(11 63 74 / .22); font-family: "Times New Roman", Tinos, serif; }
+  .kagit-a4.ikili { --en: 297; aspect-ratio: 297 / 210; }
+  .dilekce { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: calc(var(--mm) * 28) calc(var(--mm) * 24); font-size: calc(var(--mm) * 4.4); line-height: 1.9; overflow-wrap: anywhere; }
+  .ikili .dilekce { padding: calc(var(--mm) * 18) calc(var(--mm) * 14); font-size: calc(var(--mm) * 4.05); }
+  .ikili .dilekce + .dilekce { border-left: 1px dashed #888; }
+  .dilekce p { margin: 0; }
+  .makam { text-align: center; font-weight: 700; margin-bottom: calc(var(--mm) * 14) !important; }
+  .govde { text-indent: calc(var(--mm) * 10); }
+  .imza { align-self: flex-end; min-width: 50%; max-width: 75%; text-align: center; margin-top: calc(var(--mm) * 14); }
+  .imza .bosluk { height: calc(var(--mm) * 12); }
+  .iletisim { margin-top: calc(var(--mm) * 16); }
+
+  @media screen and (max-width: 900px) { .duzen { grid-template-columns: 1fr; } .onizleme { position: static; } }
+  @media screen and (max-width: 600px) {
+    /* Telefonda ikinci kopya gizlenir ki yazı okunabilsin; yazdırırken iki kopya çıkar */
+    .kagit-a4.ikili { --en: 148.5; aspect-ratio: 148.5 / 210; }
+    .ikili .dilekce + .dilekce { display: none; }
+  }
+  @media print {
+    h1 { display: none; }
+    .duzen { display: block; }
+    .onizleme { position: static; }
+    .kap { container-type: normal; }
+    .kagit-a4 { --mm: 1mm; width: 210mm; height: 296mm; aspect-ratio: auto; box-shadow: none; }
+    .kagit-a4.ikili { width: 297mm; height: 209mm; }
+  }
+</style>
+<style id="sayfaYonu"></style>
+
+<h1>Veli İzin Talebi Dilekçesi</h1>
+
+<div class="duzen">
+  <section class="yazdirma">
+    <form id="form" autocomplete="off">
+      <h2>Bilgileri doldurun</h2>
+      <p class="not" style="margin: 0 0 14px">Boş bıraktığınız yerler elle doldurulsun diye noktalı çıkar.</p>
+      <div class="alanlar">
+        <label class="tam">Okul adı <input id="okul" placeholder="Atatürk Anadolu Lisesi"></label>
+        <label class="tam">Öğrencinin adı soyadı <input id="ogrenci"></label>
+        <label>Sınıfı <input id="sinif" placeholder="10/A"></label>
+        <label>Numarası <input id="numara" inputmode="numeric"></label>
+        <label>Velinin adı <input id="veliAd"></label>
+        <label>Velinin soyadı <input id="veliSoyad"></label>
+      </div>
+      <fieldset>
+        <legend>İzin süresi</legend>
+        <label><input type="radio" name="sure" value="aralik" checked> Birkaç gün</label>
+        <label><input type="radio" name="sure" value="gun"> Bir gün</label>
+      </fieldset>
+      <div class="alanlar">
+        <label><span id="basEtiket">İzin başlangıcı</span> <input id="bas" type="date"></label>
+        <label id="bitAlan">İzin bitişi <input id="bit" type="date"></label>
+        <label class="tam">İzin nedeni <input id="neden" placeholder="sağlık, ailevi"></label>
+        <label>Dilekçe tarihi <input id="tarih" type="date"></label>
+        <label>Veli telefonu <input id="telefon" inputmode="tel"></label>
+        <label class="tam">Veli adresi <input id="adres"></label>
+      </div>
+      <p id="uyari" role="alert" hidden>İzin bitişi, başlangıçtan önce olamaz.</p>
+    </form>
+
+    <div id="cikti">
+      <fieldset>
+        <legend>Kâğıt düzeni</legend>
+        <label><input type="radio" name="duzen" value="ikili" checked> Yatay A4'te yan yana iki dilekçe</label>
+        <label><input type="radio" name="duzen" value="tekli"> Dikey A4'te tek dilekçe</label>
+      </fieldset>
+      <div class="satir">
+        <button type="button" class="ana" id="yazdir">Yazdır</button>
+        <button type="button" id="excel">Excel olarak indir</button>
+        <button type="button" id="temizle">Formu temizle</button>
+      </div>
+      <p class="not">Yazdırma penceresinde yön farklı görünürse <span id="yonAdi">Yatay</span> seçin. Okul adı bu tarayıcıda hatırlanır, öğrenci ve veli bilgileri saklanmaz.</p>
+    </div>
+  </section>
+
+  <div class="onizleme">
+    <div class="kap"><div class="kagit-a4 ikili" id="kagit"></div></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const KAYIT = "veli-izin-okul";
+const secili = ad => document.querySelector(`input[name="${ad}"]:checked`).value;
+const nokta = n => ".".repeat(n);
+const deger = (id, n) => $(id).value.trim().replace(/\s+/g, " ") || nokta(n);
+const tarihYaz = id => $(id).value ? $(id).value.split("-").reverse().join(".") : "..../..../20....";
+
+// Dilekçenin metni: önizleme, yazıcı ve Excel aynı yerden beslenir
+function metin() {
+  let okul = $("okul").value.trim().replace(/\s+/g, " ").toLocaleUpperCase("tr").replace(/\s*MÜDÜRLÜĞÜ(NE)?$/, "");
+  const veli = [$("veliAd").value.trim(), $("veliSoyad").value.trim()];
+  const veliAdi = veli[0] || veli[1] ? `${veli[0] || nokta(16)} ${veli[1] || nokta(16)}` : nokta(36);
+  const sure = secili("sure") === "gun"
+    ? `${tarihYaz("bas")} tarihinde`
+    : `${tarihYaz("bas")} ile ${tarihYaz("bit")} tarihleri arasında`;
+  return {
+    makam: `${okul || nokta(40) + " LİSESİ"} MÜDÜRLÜĞÜNE`,
+    govde: [
+      `Okulunuz ${deger("sinif", 12)} sınıfı ${deger("numara", 12)} numaralı öğrencisi ${deger("ogrenci", 44)} velisiyim.`,
+      `Öğrencimin ${sure} ${deger("neden", 40)} nedeniyle izinli sayılması için gereğini arz ederim.`
+    ],
+    tarih: tarihYaz("tarih"),
+    veli: veliAdi,
+    adres: `Adres: ${deger("adres", 60)}`,
+    telefon: `Telefon: ${deger("telefon", 30)}`
+  };
+}
+function dilekceOlustur(m) {
+  const d = document.createElement("div"); d.className = "dilekce";
+  const p = (yazi, sinif, ust = d) => { const e = document.createElement("p"); e.textContent = yazi; if (sinif) e.className = sinif; ust.append(e); };
+  p(m.makam, "makam");
+  m.govde.forEach(g => p(g, "govde"));
+  const imza = document.createElement("div"); imza.className = "imza"; d.append(imza);
+  p(m.tarih, "", imza); p("Veli", "", imza); p(m.veli, "", imza); p("", "bosluk", imza); p("İmza: " + nokta(24), "", imza);
+  const ilet = document.createElement("div"); ilet.className = "iletisim"; d.append(ilet);
+  p(m.adres, "", ilet); p(m.telefon, "", ilet);
+  return d;
+}
+function guncelle() {
+  const ikili = secili("duzen") === "ikili", birGun = secili("sure") === "gun", m = metin();
+  $("bitAlan").hidden = birGun;
+  $("basEtiket").textContent = birGun ? "İzin tarihi" : "İzin başlangıcı";
+  $("uyari").hidden = birGun || !$("bas").value || !$("bit").value || $("bit").value >= $("bas").value;
+  $("kagit").classList.toggle("ikili", ikili);
+  const kopya = dilekceOlustur(m);
+  $("kagit").replaceChildren(kopya);
+  if (ikili) { const iki = kopya.cloneNode(true); iki.setAttribute("aria-hidden", "true"); $("kagit").append(iki); }
+  $("sayfaYonu").textContent = `@page { size: A4 ${ikili ? "landscape" : "portrait"}; margin: 0; }`;
+  $("yonAdi").textContent = ikili ? "Yatay" : "Dikey";
+  try { localStorage.setItem(KAYIT, $("okul").value); } catch (e) {}
+}
+
+/* ---------- Excel (.xlsx), kütüphanesiz ---------- */
+const kacis = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+function crc32(b) {
+  let c = ~0;
+  for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); }
+  return ~c >>> 0;
+}
+function zip(dosyalar) {
+  const kod = new TextEncoder(), parca = [], merkez = []; let yer = 0;
+  for (const [ad, icerik] of Object.entries(dosyalar)) {
+    const a = kod.encode(ad), v = kod.encode(icerik);
+    const ortak = new DataView(new ArrayBuffer(26));
+    [[0, 20, 2], [2, 0x0800, 2], [4, 0, 2], [6, 0, 2], [8, 0x5c21, 2], [10, crc32(v), 4], [14, v.length, 4], [18, v.length, 4], [22, a.length, 2], [24, 0, 2]]
+      .forEach(([y, d, n]) => n === 2 ? ortak.setUint16(y, d, true) : ortak.setUint32(y, d, true));
+    parca.push(new Uint8Array([0x50, 0x4b, 3, 4]), ortak.buffer, a, v);
+    const son = new DataView(new ArrayBuffer(14)); son.setUint32(10, yer, true);
+    merkez.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0]), ortak.buffer, son.buffer, a);
+    yer += 30 + a.length + v.length;
+  }
+  const mBoy = merkez.reduce((t, x) => t + x.byteLength, 0), adet = Object.keys(dosyalar).length, s = new DataView(new ArrayBuffer(22));
+  s.setUint32(0, 0x06054b50, true); s.setUint16(8, adet, true); s.setUint16(10, adet, true); s.setUint32(12, mBoy, true); s.setUint32(16, yer, true);
+  return new Blob([...parca, ...merkez, s.buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xlsx(m, ikili) {
+  // Stiller: 1 makam, 2 gövde, 3 imza (ortalı), 4 iletişim
+  const sol = ikili ? [["A", "B"], ["D", "E"]] : [["A", "B"]], yarim = ikili ? 30 : 42;
+  const satirSay = (t, en) => Math.ceil(t.length / en), g = yarim * 2;
+  const satirlar = [
+    [1, m.makam, "tam", 20 * satirSay(m.makam, g * .8)], [0, "", "", 34],
+    ...m.govde.map(t => [2, "        " + t, "tam", 20 * (satirSay(t, g * .95) + 1)]),
+    [0, "", "", 30], [3, m.tarih, "sag", 20], [3, "Veli", "sag", 20], [3, m.veli, "sag", 20 * satirSay(m.veli, yarim)], [0, "", "", 34], [3, "İmza: " + nokta(24), "sag", 20],
+    [0, "", "", 40], [4, m.adres, "tam", 20 * satirSay(m.adres, g * .9)], [4, m.telefon, "tam", 20]
+  ];
+  const birlesik = [];
+  const govde = satirlar.map(([stil, t, yer, boy], i) => {
+    const n = i + 1;
+    const h = t ? sol.map(([a, b]) => {
+      if (yer === "tam") birlesik.push(`${a}${n}:${b}${n}`);
+      const metin = `<is><t xml:space="preserve">${kacis(t)}</t></is>`;
+      return yer === "tam" ? `<c r="${a}${n}" s="${stil}" t="inlineStr">${metin}</c><c r="${b}${n}" s="${stil}"/>` : `<c r="${b}${n}" s="${stil}" t="inlineStr">${metin}</c>`;
+    }).join("") : "";
+    return `<row r="${n}" ht="${boy}" customHeight="1">${h}</row>`;
+  }).join("");
+  const bas = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', ana = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const ofis = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", paket = "http://schemas.openxmlformats.org/package/2006";
+  const kolon = (n, w) => `<col min="${n}" max="${n}" width="${w}" customWidth="1"/>`;
+  const hiza = (h, d) => `<xf numFmtId="0" fontId="${d}" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="${h}" vertical="top" wrapText="1"/></xf>`;
+  return zip({
+    "[Content_Types].xml": `${bas}<Types xmlns="${paket}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    "_rels/.rels": `${bas}<Relationships xmlns="${paket}/relationships"><Relationship Id="rId1" Type="${ofis}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml": `${bas}<workbook xmlns="${ana}" xmlns:r="${ofis}"><sheets><sheet name="İzin dilekçesi" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `${bas}<Relationships xmlns="${paket}/relationships"><Relationship Id="rId1" Type="${ofis}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ofis}/styles" Target="styles.xml"/></Relationships>`,
+    "xl/styles.xml": `${bas}<styleSheet xmlns="${ana}"><fonts count="2"><font><sz val="12"/><name val="Times New Roman"/></font><font><b/><sz val="12"/><name val="Times New Roman"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${hiza("center", 1)}${hiza("left", 0)}${hiza("center", 0)}${hiza("left", 0)}</cellXfs></styleSheet>`,
+    "xl/worksheets/sheet1.xml": `${bas}<worksheet xmlns="${ana}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><cols>${kolon(1, yarim)}${kolon(2, yarim)}${ikili ? kolon(3, 10) + kolon(4, yarim) + kolon(5, yarim) : ""}</cols><sheetData>${govde}</sheetData><mergeCells count="${birlesik.length}">${birlesik.map(b => `<mergeCell ref="${b}"/>`).join("")}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.8" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${ikili ? "landscape" : "portrait"}" fitToWidth="1" fitToHeight="1"/></worksheet>`
+  });
+}
+
+/* ---------- Olaylar ---------- */
+$("form").addEventListener("input", guncelle);
+$("form").addEventListener("submit", e => e.preventDefault());
+document.querySelectorAll('input[type="radio"]').forEach(r => r.addEventListener("change", guncelle));
+$("yazdir").addEventListener("click", () => window.print());
+$("temizle").addEventListener("click", () => { const okul = $("okul").value; $("form").reset(); $("okul").value = okul; guncelle(); $("ogrenci").focus(); });
+$("excel").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(xlsx(metin(), secili("duzen") === "ikili"));
+  a.download = "veli-izin-dilekcesi.xlsx";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+try { $("okul").value = $("okul").value || localStorage.getItem(KAYIT) || ""; } catch (e) {}
+guncelle();
+})();
+</script>
