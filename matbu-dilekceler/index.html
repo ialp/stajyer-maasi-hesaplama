@@ -5,9 +5,9 @@ sira: 30
 kategori: Öğrenci işleri
 menu: Matbu Dilekçeler
 title: "Veli Dilekçe Örnekleri: Kayıt, Nakil, Erteleme, Öğrenci Belgesi"
-aciklama: "Okul için hazır veli dilekçeleri: kayıt, nakil, isteğe bağlı kayıt, kayıt erteleme, sınıf tekrarı, öğrenci belgesi ve erken çıkış izni. Doldurun, yazdırın."
+aciklama: "Okul için hazır veli dilekçeleri: kayıt, lise nakil, ilkokul nakil, isteğe bağlı kayıt, kayıt erteleme, sınıf tekrarı, öğrenci belgesi ve erken çıkış izni. Doldurun, yazdırın."
 kisa: Kayıt, nakil, erteleme, öğrenci belgesi gibi hazır veli dilekçeleri.
-anahtar: dilekçe, veli dilekçesi, kayıt, nakil, kayıt erteleme, isteğe bağlı kayıt, sınıf tekrarı, öğrenci belgesi, transkript, erken çıkış, okuldan alma, boş dilekçe
+anahtar: dilekçe, veli dilekçesi, kayıt, nakil, lise nakil, kayıt erteleme, isteğe bağlı kayıt, sınıf tekrarı, öğrenci belgesi, transkript, erken çıkış, okuldan alma, boş dilekçe
 ---
 <link rel="stylesheet" href="{{ '/assets/belge.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <style>.duzen textarea { margin: 5px 0 0; font-weight: 400; } .secenek label { align-items: flex-start; } .secenek input { margin-top: 5px; }</style>
@@ -43,6 +43,14 @@ anahtar: dilekçe, veli dilekçesi, kayıt, nakil, kayıt erteleme, isteğe bağ
           <label data-alan="dogum">Doğum tarihi <input id="dogum" type="date"></label>
           <label data-alan="aile">Anne ve baba adı <input id="aile"></label>
           <label class="tam" data-alan="eskiOkul">Kayıtlı olduğu okul <input id="eskiOkul"></label>
+          <label class="tam" data-alan="hedefOkul">Gideceği okulun adı <input id="hedefOkul"></label>
+          <label data-alan="hedefIl">Gideceği okulun ili <input id="hedefIl"></label>
+          <label data-alan="hedefIlce">İlçesi <input id="hedefIlce"></label>
+          <label class="tam" data-alan="okulTuru">Okul türü
+            <select id="okulTuru"><option value="">Noktalı bırak</option><option>Anadolu lisesi</option><option>Mesleki ve teknik Anadolu lisesi</option><option>Çok programlı Anadolu lisesi</option><option>Anadolu imam hatip lisesi</option><option>Fen lisesi</option><option>Sosyal bilimler lisesi</option><option>Güzel sanatlar lisesi</option><option>Spor lisesi</option><option>Mesleki eğitim merkezi</option></select>
+          </label>
+          <label data-alan="alanDal">Alanı / dalı <input id="alanDal"></label>
+          <label data-alan="dil">Yabancı dili <input id="dil"></label>
           <label class="tam" data-alan="belgeTuru">İstenen belge
             <select id="belgeTuru"><option value="öğrenci belgesinin">Öğrenci belgesi</option><option value="transkriptin (not dökümünün)">Transkript (not dökümü)</option><option value="öğrenim durum belgesinin">Öğrenim durum belgesi</option><option value="">Noktalı bırak</option></select>
           </label>
@@ -79,7 +87,7 @@ const $ = id => document.getElementById(id), nokta = Okul.nokta;
 /* Yeni dilekçe eklemek için bu listeye bir kayıt ekleyin.
    alan: formda görünecek kutular, secenek: işaretlenecek satırlar, metin: dilekçenin parçaları.
    a(id, n) kutudaki değeri, kutu boşsa n adet noktayı verir. t(id) tarihi yazar. s() seçenek satırlarını verir. */
-const OKUL_OGRENCISI = a => `Okulunuz ${a("sinif", 14)} sınıfı ${a("numara", 12)} numaralı öğrencisi ${a("ogrenci", 44)} velisiyim.`;
+const OKUL_OGRENCISI = a => `Okulunuz ${a("sinif", 14)} sınıfı ${a("numara", 12)} numaralı ${a("ogrenci", 44)} isimli öğrencinin velisiyim.`;
 const KIMLIK = (a, t) => [["sol", `Öğrencinin adı soyadı: ${a("ogrenci", 50)}`], ["sol", `Doğum tarihi: ${t("dogum")}`], ["sol", `Anne ve baba adı: ${a("aile", 50)}`]];
 const DILEKCELER = {
   belge: { ad: "Öğrenci belgesi isteme", grup: "Genel", alan: ["ogrenci", "sinif", "numara", "belgeTuru", "neden"], metin: (a) => [
@@ -93,7 +101,12 @@ const DILEKCELER = {
     ...KIMLIK(a, t), ["sol", `Sınıfı: ${a("sinif", 20)}`], ["bosluk", 1],
     ["paragraf", "Bilgileri yukarıda yazılı öğrencinin velisiyim. Adresimizi gösteren belgeleri ekte sunuyorum. Adres bilgilerimiz doğrulanarak öğrencimin okulunuza kesin kaydının yapılmasını arz ederim."],
     ["bosluk", 1], ["sol", "Ekler:"], ...s(), ["bosluk", 1], ["sol", "Okul idaresi doldurur:   Adres doğrulandı (    )   Doğrulanamadı (    )"]] },
-  nakil: { ad: "Nakil", grup: "Kayıt ve nakil", alan: ["ogrenci", "dogum", "aile", "sinif", "eskiOkul"], baslik: "Nakil gerekçesi", secenek: ["Adresimiz okulunuzun kayıt alanı içindedir.", "Kayıt alanı dışından, boş kontenjan için başvuruyorum.", "Diğer: " + nokta(60)], metin: (a, t, s) => [
+  liseNakil: { ad: "Lise nakil", grup: "Kayıt ve nakil", alan: ["ogrenci", "sinif", "numara", "hedefOkul", "hedefIl", "hedefIlce", "okulTuru", "alanDal", "dil", "neden"], metin: (a) => [
+    ["paragraf", `${OKUL_OGRENCISI(a)} Öğrencimin, ${a("neden", 40)} nedeniyle aşağıda bilgilerini yazdığım okula naklinin yapılmasını arz ederim.`], ["bosluk", 1],
+    ["sol", "Nakil istenen okulun;"], ["sol", `Adı: ${a("hedefOkul", 70)}`], ["sol", `İli / ilçesi: ${a("hedefIl", 30)} / ${a("hedefIlce", 30)}`], ["sol", `Okul türü: ${a("okulTuru", 50)}`],
+    ["sol", `Alanı / dalı (varsa): ${a("alanDal", 44)}`], ["sol", `Yabancı dili: ${a("dil", 30)}`]],
+    bilgi: "Nakil için gidilecek okulda açık kontenjan bulunması gerekir. Merkezî sınav puanıyla öğrenci alan okullarda öğrencinin puanı da aranır. Dilekçeye yalnızca bir okul yazılır." },
+  nakil: { ad: "Nakil (ilkokul ve ortaokul)", grup: "Kayıt ve nakil", alan: ["ogrenci", "dogum", "aile", "sinif", "eskiOkul"], baslik: "Nakil gerekçesi", secenek: ["Adresimiz okulunuzun kayıt alanı içindedir.", "Kayıt alanı dışından, boş kontenjan için başvuruyorum.", "Diğer: " + nokta(60)], metin: (a, t, s) => [
     ...KIMLIK(a, t), ["sol", `Sınıfı: ${a("sinif", 20)}`], ["sol", `Kayıtlı olduğu okul: ${a("eskiOkul", 54)}`], ["bosluk", 1],
     ["paragraf", "Bilgileri yukarıda yazılı öğrencinin velisiyim. Öğrencimin, aşağıda işaretlediğim gerekçeyle okulunuza naklinin yapılmasını arz ederim."], ["bosluk", 1], ...s()] },
   istege: { ad: "İsteğe bağlı 1. sınıf kaydı (66-68 ay)", grup: "İlkokul", alan: ["ogrenci", "dogum", "aile"], metin: (a, t) => [
@@ -121,7 +134,8 @@ function belge(bos) {
   const yer = [$("ilce").value.trim(), $("il").value.trim()].filter(Boolean).join(" / ");
   return [["okul", `${okul} MÜDÜRLÜĞÜNE`, yer], ["bosluk", 1.5], ...d.metin(a, t, s), ["bosluk", 1.5],
     ["sag", t("tarih")], ["sag", `Veli adı soyadı: ${a("veli", 34)}`], ["sag", `Telefon: ${a("telefon", 34)}`], ["sag", `İmza: ${nokta(34)}`],
-    ["bosluk", 1], ["sol", `Adres: ${a("adres", 100)}`]];
+    ["bosluk", 1], ["sol", `Adres: ${a("adres", 100)}`],
+    ...(d.bilgi ? [["bosluk", 2], ["kucuk", d.bilgi]] : [])];
 }
 const duzen = () => document.querySelector('input[name="duzen"]:checked').value;
 const belgeler = () => ({ tek: [belge()], ayni: [belge(), belge()], bos: [belge(), belge(true)] })[duzen()];
