@@ -98,6 +98,7 @@ anahtar: izin, izin talebi, devamsızlık, devamsızlık mektubu, veli bilgilend
         <label>Numarası <input id="numara" inputmode="numeric"></label>
         <label>Velinin adı <input id="veliAd"></label>
         <label>Velinin soyadı <input id="veliSoyad"></label>
+        <label>Veli telefonu <input id="telefon" inputmode="tel"></label>
         <label>Belge tarihi <input id="tarih" type="date"></label>
       </div>
 
@@ -118,7 +119,6 @@ anahtar: izin, izin talebi, devamsızlık, devamsızlık mektubu, veli bilgilend
             </select>
           </label>
           <label>Veli TC kimlik no <input id="tc" inputmode="numeric" maxlength="11"></label>
-          <label>Veli telefonu <input id="telefon" inputmode="tel"></label>
         </div>
       </div>
 
@@ -127,7 +127,6 @@ anahtar: izin, izin talebi, devamsızlık, devamsızlık mektubu, veli bilgilend
         <div class="alanlar">
           <label>Özürsüz toplam gün <input id="ozursuz" inputmode="decimal"></label>
           <label>Özürlü toplam gün <input id="ozurlu" inputmode="decimal"></label>
-          <label class="tam">İmzalayan müdür yardımcısı <input id="yetkili"></label>
         </div>
       </div>
     </form>
@@ -137,7 +136,7 @@ anahtar: izin, izin talebi, devamsızlık, devamsızlık mektubu, veli bilgilend
       <button type="button" id="excel">Excel olarak indir</button>
       <button type="button" id="temizle">Formu temizle</button>
     </div>
-    <p class="not">Yazdırma penceresinde yön farklı görünürse <span id="yonAdi">Yatay</span> seçin. Okul, il, ilçe ve müdür yardımcısı adı bu tarayıcıda hatırlanır, öğrenci ve veli bilgileri saklanmaz.</p>
+    <p class="not">Yazdırma penceresinde yön farklı görünürse <span id="yonAdi">Yatay</span> seçin. Okul adı, il ve ilçe bu tarayıcıda hatırlanır, öğrenci ve veli bilgileri saklanmaz.</p>
   </section>
 
   <div class="onizleme">
@@ -149,7 +148,7 @@ anahtar: izin, izin talebi, devamsızlık, devamsızlık mektubu, veli bilgilend
 "use strict";
 (() => {
 const $ = id => document.getElementById(id);
-const KAYIT = "okul-bilgileri", HATIRLA = ["okul", "il", "ilce", "yetkili"], GUN_SAYISI = 5;
+const KAYIT = "okul-bilgileri", HATIRLA = ["okul", "il", "ilce"], GUN_SAYISI = 5;
 const nokta = n => ".".repeat(n);
 const ikiliMi = () => document.querySelector('input[name="duzen"]:checked').value === "ikili";
 
@@ -193,7 +192,7 @@ function belge(secim) {
     ["bosluk", .5], ...gunler, ["bosluk", .5],
     ["sol", `Toplam devamsızlık: özürsüz ${al("ozursuz", 8)} gün, özürlü ${al("ozurlu", 8)} gün`], ["bosluk", .5],
     ["paragraf", "Varsa özür belgesini veya yazılı veli beyanını süresi içinde okul yönetimine vermenizi rica ederim."],
-    ["bosluk", 1], ["sag", `Müdür yardımcısı: ${al("yetkili", 34)}`], ["sag", `İmza: ${nokta(34)}`], ["bosluk", 2], ...BILGI
+    ["bosluk", 1], ["sag", "Okudum, bilgi aldım."], ["sag", `Veli adı soyadı: ${veli}`], ["sag", `İmza: ${nokta(34)}`], ["sag", `Telefon: ${al("telefon", 34)}`], ["bosluk", 1], ...BILGI
   ];
 }
 const secimler = () => ikiliMi() ? [$("sutun1").value, $("sutun2").value] : [$("sutun1").value];
