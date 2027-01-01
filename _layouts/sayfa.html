@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+{%- assign moduller = site.pages | where: "modul", true | sort: "sira" -%}
+{%- assign adres = page.url | absolute_url -%}
+{%- if page.url == "/" %}{% assign sekme = page.title %}{% else %}{% assign sekme = page.title | append: " | " | append: site.title %}{% endif -%}
+{%- assign aciklama = page.aciklama | default: site.description %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ sekme | escape }}</title>
+<meta name="description" content="{{ aciklama | escape }}">
+{% if page.gizli %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="{{ adres }}">{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ aciklama | escape }}">
+<meta property="og:url" content="{{ adres }}">
+<meta name="theme-color" content="#0b5563">
+{% if site.google_dogrulama != "" %}<meta name="google-site-verification" content="{{ site.google_dogrulama }}">{% endif %}
+<link rel="icon" href="{{ '/assets/logo.svg' | relative_url }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ '/assets/stil.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% if page.modul %}<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":{{ page.title | jsonify }},"description":{{ aciklama | jsonify }},"url":{{ adres | jsonify }},"inLanguage":"tr","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
+</script>{% endif %}
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="ust-ic">
+    <a class="marka" href="{{ '/' | relative_url }}"><img src="{{ '/assets/logo.svg' | relative_url }}" alt="" width="30" height="30">{{ site.title }}</a>
+    <details class="menu">
+      <summary>Araçlar</summary>
+      <nav aria-label="Araçlar">
+        <a href="{{ '/' | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>Ana sayfa</a>
+        {%- for m in moduller %}
+        <a href="{{ m.url | relative_url }}"{% if page.url == m.url %} aria-current="page"{% endif %}>{{ m.menu | default: m.title }}</a>
+        {%- endfor %}
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="icerik">
+{{ content }}
+</main>
+
+<footer class="alt">
+  <p>Açık kaynaklı ve ücretsizdir. MIT lisansıyla isteyen istediği gibi kullanabilir, değiştirebilir ve paylaşabilir.</p>
+  <p>İndirin, geliştirmek isteyen geliştirsin: <a href="{{ site.depo }}">GitHub deposu</a> · <a href="{{ site.profil }}">GitHub profilim (ialp)</a></p>
+</footer>
+<script>
+// Açık menü, dışarı tıklanınca veya Esc ile kapanır
+(() => {
+  const menu = document.querySelector(".menu");
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.open = false; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
+})();
+</script>
+</body>
+</html>
