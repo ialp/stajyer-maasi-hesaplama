@@ -19,12 +19,14 @@
 <meta name="theme-color" content="#0b5563">
 {% if site.google_dogrulama != "" %}<meta name="google-site-verification" content="{{ site.google_dogrulama }}">{% endif %}
 <link rel="icon" href="{{ '/assets/logo.svg' | relative_url }}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&display=swap">
 <link rel="stylesheet" href="{{ '/assets/stil.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 {% if page.modul %}<script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":{{ page.title | jsonify }},"description":{{ aciklama | jsonify }},"url":{{ adres | jsonify }},"inLanguage":"tr","applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}
 </script>{% endif %}
 </head>
-<body>
+<body{% if page.url == "/" %} class="ana"{% endif %}>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <header class="ust">
   <div class="ust-ic">

@@ -2,9 +2,16 @@
 layout: sayfa
 modul: true
 sira: 10
+kategori: Staj ve MESEM
 menu: Stajyer Maaşı Hesaplama
 title: "Stajyer Maaşı Hesaplama: Meslek Lisesi ve MESEM"
 aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsızlık kesintisini ve devlet katkısını hesaplayın. Excel listesi yükleyin, dekont tutarlarını alın."
+isler:
+  - { ad: "Excel listesinden toplu hesapla", hedef: birak }
+  - { ad: "Tek öğrenci için hesapla", hedef: ekleForm }
+  - { ad: "Bu yılın tam ay ücretini gör", hedef: asgari }
+  - { ad: "Devlet katkısı kuralını oku", hedef: devlet-katkisi }
+anahtar: staj ücreti, öğrenci ücreti, para, ödeme, bordro, puantaj, çırak, kalfa, koordinatör, işletme, asgari ücret, teşvik
 ---
 <!-- =====================================================================
      NET ASGARİ ÜCRETLER: yeni ücret açıklanınca yılın karşısına yazın.
@@ -171,7 +178,7 @@ aciklama: "Meslek lisesi ve MESEM öğrencilerinin stajyer maaşını, devamsız
     <h2>Stajyer maaşı nasıl hesaplanır?</h2>
     <p>Aylık ücret, net asgari ücretin öğrenci türüne göre belirlenen oranıdır. Meslek lisesi öğrencileri ile MESEM çıraklarında %30, kalfalık yeterliliğini almış MESEM 12. sınıf öğrencilerinde %50 kullanılır.</p>
     <p>Örnek: 2027 net asgari ücreti 36.521,10 ₺ olduğundan %30 oranla tam ay ücreti 10.956,33 ₺ eder. 2 gün devamsızlıkta 730,42 ₺ kesilir ve öğrenciye 10.225,91 ₺ ödenir.</p>
-    <h2>Devlet katkısı ne kadar?</h2>
+    <h2 id="devlet-katkisi">Devlet katkısı ne kadar?</h2>
     <p>Lise öğrencilerinde katkı, 20'den az çalışanı olan işletmede yasal alt sınırın üçte ikisi, 20 ve üzerinde üçte biridir. MESEM öğrencilerinde alt sınırın tamamıdır.</p>
     <p><strong>Ödeme yapmadan önce kontrol edin:</strong> Katkı, her eğitim yılı için ayrı bir Cumhurbaşkanı kararına bağlıdır. 1 Ocak 2027'de yaptığımız taramada 2026-2027 için yayımlanmış bir karar bulamadık. Karar yoksa katkı ödenmez, 20'den az çalışanı olan işletmede lise öğrencileri için alt sınır da %15 olur. Son durumu okulunuza veya mali müşavirinize sorun.</p>
   </section>

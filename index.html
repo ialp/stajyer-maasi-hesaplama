@@ -1,20 +1,96 @@
 ---
 layout: sayfa
-title: "Okul Araçları: Öğretmenler İçin Ücretsiz Hesaplama Programları"
-aciklama: "Öğretmenler ve okullar için ücretsiz araçlar: stajyer maaşı hesaplama, devamsızlık kesintisi ve devlet katkısı. Kurulum ve üyelik yok."
+title: "Okul Araçları: Okul İdarecileri İçin Ücretsiz Programlar"
+aciklama: "Okul müdürleri ve müdür yardımcıları için ücretsiz araçlar: stajyer maaşı, devamsızlık kesintisi ve devlet katkısı hesaplama. Kurulum ve üyelik yok."
 ---
+{% assign moduller = site.pages | where: "modul", true | sort: "sira" -%}
+{% assign kategoriler = moduller | map: "kategori" | compact | uniq -%}
 <div class="giris">
-  <h1>Okul Araçları</h1>
-  <p>Okuldaki hesap ve takip işlerini kısaltan ücretsiz programlar. Kurulum ve üyelik yok, tarayıcıda açıp kullanırsınız.</p>
+  <h1>Hangi işi halledeceksiniz?</h1>
+  <p>Okul müdürleri ve müdür yardımcıları için ücretsiz araçlar. Kurulum ve üyelik yok.</p>
+  <label class="ara">Araç veya iş arayın
+    <input id="ara" type="search" autocomplete="off" placeholder="Örneğin dekont, MESEM">
+  </label>
 </div>
 
-<h2>Araçlar</h2>
-{% assign moduller = site.pages | where: "modul", true | sort: "sira" -%}
-<ul class="moduller">
+{% if kategoriler.size > 1 %}<div class="suzgec" role="group" aria-label="Kategori">
+  <button type="button" data-kategori="" aria-pressed="true">Tümü</button>
+  {%- for k in kategoriler %}
+  <button type="button" data-kategori="{{ k | escape }}" aria-pressed="false">{{ k }}</button>
+  {%- endfor %}
+</div>{% endif %}
+
+<ul class="moduller" id="moduller">
 {%- for m in moduller %}
-  <li><a href="{{ m.url | relative_url }}"><strong>{{ m.menu | default: m.title }}</strong><span>{{ m.aciklama }}</span></a></li>
+  {%- assign renk = 0 %}
+  {%- for k in kategoriler %}{% if k == m.kategori %}{% assign renk = forloop.index0 | modulo: 5 %}{% endif %}{% endfor %}
+  <li class="ayrac r{{ renk }}" data-kategori="{{ m.kategori | escape }}" data-anahtar="{{ m.anahtar | escape }}">
+    <span class="sekme">{{ m.kategori | default: "Genel" }}</span>
+    <div class="kagit">
+      <div>
+        <h2><a href="{{ m.url | relative_url }}">{{ m.menu | default: m.title }}</a></h2>
+        <p>{{ m.aciklama }}</p>
+        <a class="ac" href="{{ m.url | relative_url }}" aria-label="{{ m.menu | default: m.title | escape }} aracını aç">Aracı aç</a>
+      </div>
+      {%- if m.isler %}
+      <ul class="isler">
+        {%- for i in m.isler %}
+        <li><a href="{{ m.url | relative_url }}#{{ i.hedef }}">{{ i.ad }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+  </li>
 {%- endfor %}
 </ul>
+<p class="yok" id="yok" hidden>Bu aramaya uyan araç yok. Daha kısa bir kelime deneyin ya da <button type="button" class="metin" id="temizle">aramayı temizleyin</button>.</p>
+<p class="ses" id="durum" role="status"></p>
 
-<h2>Bilgileriniz sizde kalır</h2>
-<p class="metin">Yüklediğiniz listeler bir sunucuya gönderilmez, yalnızca kullandığınız tarayıcıda saklanır. Ortak bir bilgisayardaysanız işiniz bitince listeyi temizleyin.</p>
+<div class="guven">
+  <h2>Yüklediğiniz listeler sizde kalır</h2>
+  <p>Öğrenci bilgileri bir sunucuya gönderilmez, yalnızca kullandığınız tarayıcıda saklanır. Ortak bir bilgisayardaysanız işiniz bitince listeyi temizleyin.</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const sade = s => s.toLocaleLowerCase("tr").replace(/[ıİ]/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+  // Uzun kelimelerde ekler farklı olabilir: "dekontları" yazan "dekont" bulsun
+  const uyar = (metin, k) => metin.includes(k) || (k.length > 5 && metin.includes(k.slice(0, Math.max(5, k.length - 4))));
+  const kartlar = [...$("moduller").children].map(el => ({
+    el, metin: sade(el.innerText + " " + el.dataset.anahtar),
+    isler: [...el.querySelectorAll(".isler li")].map(li => [li, sade(li.textContent)])
+  }));
+  const dugmeler = [...document.querySelectorAll(".suzgec button")];
+  let kategori = "";
+  function suz() {
+    const kelimeler = sade($("ara").value).split(/[\s,]+/).filter(Boolean);
+    let sayi = 0;
+    kartlar.forEach(({ el, metin, isler }) => {
+      const var_ = (!kategori || el.dataset.kategori === kategori) && kelimeler.every(k => uyar(metin, k));
+      el.hidden = !var_;
+      if (var_) sayi++;
+      isler.forEach(([li, t]) => li.classList.toggle("bulundu", kelimeler.some(k => k.length > 2 && uyar(t, k))));
+    });
+    $("yok").hidden = sayi > 0;
+    $("durum").textContent = kelimeler.length ? sayi + " araç bulundu" : "";
+  }
+  $("ara").addEventListener("input", suz);
+  $("ara").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    const ilk = kartlar.find(k => !k.el.hidden);
+    if (ilk && $("ara").value.trim()) (ilk.el.querySelector(".bulundu a") || ilk.el.querySelector("a")).click();
+  });
+  dugmeler.forEach(d => d.addEventListener("click", () => {
+    kategori = d.dataset.kategori;
+    dugmeler.forEach(x => x.setAttribute("aria-pressed", x === d));
+    suz();
+  }));
+  $("temizle").addEventListener("click", () => {
+    $("ara").value = ""; kategori = "";
+    dugmeler.forEach((x, i) => x.setAttribute("aria-pressed", i === 0));
+    suz(); $("ara").focus();
+  });
+  suz();  // Geri dönünce tarayıcının hatırladığı aramayı uygula
+})();
+</script>

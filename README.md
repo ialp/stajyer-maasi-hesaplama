@@ -1,6 +1,6 @@
 # Okul Araçları
 
-Öğretmenler ve okullar için ücretsiz, açık kaynaklı araçlar. Her şey tarayıcıda çalışır, girilen bilgiler bir sunucuya gönderilmez.
+Okul müdürleri ve müdür yardımcıları için ücretsiz, açık kaynaklı araçlar. Her şey tarayıcıda çalışır, girilen bilgiler bir sunucuya gönderilmez.
 
 ## Yeni modül ekleme
 
@@ -15,6 +15,9 @@ Modül birkaç dakika içinde menüye, ana sayfaya ve site haritasına kendiliğ
 | `menu` | Menüdeki ve ana sayfadaki kısa ad |
 | `title` | Tarayıcı sekmesi ve Google başlığı |
 | `aciklama` | Ana sayfadaki ve Google'daki açıklama |
+| `kategori` | Ana sayfadaki renkli sekme; ikinci kategori eklenince süzgeç düğmeleri çıkar |
+| `isler` | Ana sayfadaki kısa yollar; `hedef`, sayfadaki bir öğenin `id` değeridir |
+| `anahtar` | Aramada modülü bulduran ek kelimeler |
 | `sira` | Sıralama, küçük sayı önce gelir |
 | `modul: true` | Silinirse sayfa menüde ve ana sayfada görünmez |
 
