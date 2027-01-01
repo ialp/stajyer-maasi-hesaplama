@@ -1,0 +1,177 @@
+---
+layout: sayfa
+modul: true
+sira: 60
+kategori: Belge ve fotoğraf
+menu: Biyometrik Fotoğraf
+title: "Biyometrik Fotoğraf Hazırlama: 50x60 mm, Vesikalık, Yazdır"
+aciklama: "Fotoğrafta alanı seçin, 50x60 mm biyometrik ya da vesikalık fotoğraf hazırlayın. İndirin veya A4 ve 10x15 kâğıda çoğaltarak yazdırın. Fotoğraf sunucuya yüklenmez."
+kisa: Fotoğraftan alan seçip biyometrik ya da vesikalık hazırlayın, yazdırın.
+anahtar: biyometrik fotoğraf, vesikalık, 50x60, 5x6, 35x45, 4.5x6, kimlik fotoğrafı, pasaport, öğrenci fotoğrafı, resim kırpma
+---
+<style>
+  .foto { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+  #alan { display: block; width: 100%; touch-action: none; cursor: crosshair; border-radius: 6px; background: #dfe6e7; }
+  #sonuc { display: block; width: 180px; border: 1px solid var(--cizgi); margin-bottom: 14px; }
+  .yan label { margin-bottom: 14px; }
+  input[type="range"] { padding: 0; border: 0; }
+  .yan .satir { margin-bottom: 14px; }
+  #baski { display: none; }
+  @media (max-width: 820px) { .foto { grid-template-columns: 1fr; } }
+  @media print {
+    main > *:not(#baski) { display: none; }
+    #baski { display: grid; align-content: center; justify-content: center; }
+    #baski img { display: block; outline: .1mm solid #bbb; outline-offset: -.1mm; }
+  }
+</style>
+<style id="sayfaYonu"></style>
+
+<h1>Biyometrik Fotoğraf</h1>
+
+<section>
+  <div class="birak" id="birak">
+    <button type="button" class="ana" id="sec">Fotoğraf seç</button>
+    <input type="file" id="dosya" accept="image/*" hidden>
+    <p class="not">Düz ve açık renkli bir duvar önünde, karşıdan çekilmiş fotoğraf kullanın. Fotoğraf bilgisayarınızdan çıkmaz.</p>
+  </div>
+  <p class="durum" id="durum" role="status"></p>
+
+  <div class="foto" id="duzenle" hidden>
+    <div>
+      <canvas id="alan" tabindex="0" aria-label="Fotoğraf alanı. Ok tuşlarıyla taşıyın, artı ve eksi ile büyütüp küçültün."></canvas>
+      <p class="not">Çerçeveyi sürükleyerek taşıyın, köşelerinden büyütün ya da boş yerden yeni alan çizin. Başı oval çizgiye denk getirin.</p>
+    </div>
+    <div class="yan">
+      <canvas id="sonuc" aria-label="Sonuç önizlemesi"></canvas>
+      <p class="durum hata" id="uyari" hidden style="margin: 0 0 14px">Seçtiğiniz alan küçük, baskı bulanık çıkabilir.</p>
+      <label>Ölçü <select id="olcu"><option value="50x60">Biyometrik, 50 × 60 mm</option><option value="45x60">Vesikalık, 45 × 60 mm</option><option value="35x45">Küçük, 35 × 45 mm</option></select></label>
+      <label>Eğimi düzelt <input id="egim" type="range" min="-15" max="15" step="0.5" value="0"></label>
+      <div class="satir"><button type="button" id="dondur">90° döndür</button><button type="button" id="sifirla">Çerçeveyi sıfırla</button></div>
+      <label>En fazla boyut (KB) <input id="sinir" inputmode="numeric" placeholder="Sınır yok"></label>
+      <div class="satir"><button type="button" class="ana" id="indir">JPG indir</button></div>
+      <label>Baskı kâğıdı <select id="kagit"><option value="100x150">10 × 15 cm fotoğraf kâğıdı</option><option value="210x297">A4</option></select></label>
+      <label>Adet <input id="adet" inputmode="numeric"></label>
+      <div class="satir"><button type="button" id="yazdir">Yazdır</button></div>
+      <p class="not">Yazdırma penceresinde ölçeği %100 bırakın, yoksa fotoğrafın ölçüsü değişir.</p>
+    </div>
+  </div>
+</section>
+<div id="baski"></div>
+
+<script src="{{ '/assets/ortak.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id), DPI = 300;
+let asil = null, resim = null, aci = 0, s = null, o = 1;   // s: resim pikselinde seçim, o: ekran ölçeği
+const olcu = () => $("olcu").value.split("x").map(Number), oran = () => { const [e, b] = olcu(); return b / e; };
+const durum = (t, hata) => { $("durum").textContent = t; $("durum").classList.toggle("hata", !!hata); };
+
+async function ac(f) {
+  if (!f) return;
+  try {
+    const g = await createImageBitmap(f), k = Math.min(1, 3500 / Math.max(g.width, g.height));
+    asil = document.createElement("canvas"); asil.width = Math.round(g.width * k); asil.height = Math.round(g.height * k);
+    asil.getContext("2d").drawImage(g, 0, 0, asil.width, asil.height); g.close();
+    aci = 0; $("egim").value = 0; $("duzenle").hidden = false; durum(""); cevir(); sifirla();
+  } catch (e) { durum("Fotoğraf açılamadı. JPG veya PNG deneyin; iPhone'un HEIC fotoğrafları yalnızca Safari'de açılır.", true); }
+}
+function cevir() {
+  const yan = aci % 180 !== 0, r = (aci + +$("egim").value) * Math.PI / 180;
+  resim = document.createElement("canvas"); resim.width = yan ? asil.height : asil.width; resim.height = yan ? asil.width : asil.height;
+  const c = resim.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, resim.width, resim.height);
+  c.translate(resim.width / 2, resim.height / 2); c.rotate(r); c.drawImage(asil, -asil.width / 2, -asil.height / 2);
+}
+function sifirla() {
+  const en = Math.min(resim.width, resim.height / oran()) * .8;
+  s = { en, x: (resim.width - en) / 2, y: (resim.height - en * oran()) * .3 }; ciz();
+}
+function sinirla() {
+  s.en = Math.max(40, Math.min(s.en, resim.width, resim.height / oran()));
+  s.x = Math.max(0, Math.min(s.x, resim.width - s.en)); s.y = Math.max(0, Math.min(s.y, resim.height - s.en * oran()));
+}
+function ciz() {
+  if (!resim) return;
+  sinirla();
+  const a = $("alan"), px = devicePixelRatio || 1, en = a.parentElement.clientWidth;
+  o = Math.min(en / resim.width, innerHeight * .75 / resim.height);
+  a.style.width = resim.width * o + "px"; a.width = resim.width * o * px; a.height = resim.height * o * px;
+  const c = a.getContext("2d"); c.scale(px, px); c.drawImage(resim, 0, 0, resim.width * o, resim.height * o);
+  const x = s.x * o, y = s.y * o, w = s.en * o, h = w * oran(), [, mm] = olcu();
+  c.fillStyle = "rgb(10 30 36 / .55)"; c.beginPath(); c.rect(0, 0, resim.width * o, resim.height * o); c.rect(x, y, w, h); c.fill("evenodd");
+  c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x, y, w, h);
+  const bas = h * 34 / mm;  // Baş yüksekliği 32-36 mm olmalı
+  c.setLineDash([6, 5]); c.beginPath(); c.ellipse(x + w / 2, y + (h - bas) * .4 + bas / 2, bas * .37, bas / 2, 0, 0, 7); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#fff"; [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([p, q]) => c.fillRect(p - 6, q - 6, 12, 12));
+  const t = kes(); $("sonuc").width = t.width; $("sonuc").height = t.height; $("sonuc").getContext("2d").drawImage(t, 0, 0);
+  $("uyari").hidden = s.en >= t.width * .6;
+}
+function kes() {
+  const [e, b] = olcu(), t = document.createElement("canvas"); t.width = Math.round(e / 25.4 * DPI); t.height = Math.round(b / 25.4 * DPI);
+  const c = t.getContext("2d"); c.imageSmoothingQuality = "high"; c.fillStyle = "#fff"; c.fillRect(0, 0, t.width, t.height);
+  c.drawImage(resim, s.x, s.y, s.en, s.en * oran(), 0, 0, t.width, t.height); return t;
+}
+
+/* Seçim: köşeden büyütme, içeriden taşıma, dışarıdan yeni alan çizme */
+let is = null;
+const yer = e => { const k = $("alan").getBoundingClientRect(); return [(e.clientX - k.left) / o, (e.clientY - k.top) / o]; };
+$("alan").addEventListener("pointerdown", e => {
+  const [x, y] = yer(e), h = s.en * oran(), pay = 22 / o;
+  const kose = [[0, 0], [1, 0], [0, 1], [1, 1]].find(([a, b]) => Math.abs(x - s.x - a * s.en) < pay && Math.abs(y - s.y - b * h) < pay);
+  if (kose) is = { sabit: [s.x + (1 - kose[0]) * s.en, s.y + (1 - kose[1]) * h] };
+  else if (x > s.x && x < s.x + s.en && y > s.y && y < s.y + h) is = { dx: x - s.x, dy: y - s.y };
+  else is = { sabit: [x, y] };
+  $("alan").setPointerCapture(e.pointerId);
+});
+$("alan").addEventListener("pointermove", e => {
+  if (!is) return;
+  const [x, y] = yer(e);
+  if (is.sabit) {
+    const [a, b] = is.sabit, sol = x < a, ust = y < b;
+    const en = Math.max(40, Math.min(Math.max(Math.abs(x - a), Math.abs(y - b) / oran()), sol ? a : resim.width - a, (ust ? b : resim.height - b) / oran()));
+    s = { en, x: sol ? a - en : a, y: ust ? b - en * oran() : b };
+  } else { s.x = x - is.dx; s.y = y - is.dy; }
+  ciz();
+});
+["pointerup", "pointercancel"].forEach(t => $("alan").addEventListener(t, () => { is = null; }));
+$("alan").addEventListener("keydown", e => {
+  const a = s.en * .02, k = { ArrowLeft: [-a, 0, 0], ArrowRight: [a, 0, 0], ArrowUp: [0, -a, 0], ArrowDown: [0, a, 0], "+": [-a, -a, 2 * a], "-": [a, a, -2 * a] }[e.key];
+  if (!k) return;
+  e.preventDefault(); s.x += k[0]; s.y += k[1]; s.en += k[2]; ciz();
+});
+
+/* Baskı */
+function yerlesim() {
+  const [e, b] = olcu(), [W, H] = $("kagit").value.split("x").map(Number), a4 = W === 210, pay = a4 ? 8 : 0, ara = a4 ? 3 : 0;
+  const dene = (w, h) => ({ w, h, ara, sutun: Math.floor((w - 2 * pay + ara) / (e + ara)), satir: Math.floor((h - 2 * pay + ara) / (b + ara)) });
+  return [dene(W, H), dene(H, W)].sort((x, y) => y.sutun * y.satir - x.sutun * x.satir)[0];
+}
+function adetYaz() { const y = yerlesim(); $("adet").value = y.sutun * y.satir; }
+$("yazdir").addEventListener("click", async () => {
+  const y = yerlesim(), [e, b] = olcu(), cok = y.sutun * y.satir, n = Math.max(1, Math.min(cok, parseInt($("adet").value, 10) || cok)), veri = kes().toDataURL("image/jpeg", .95);
+  $("adet").value = n;
+  $("sayfaYonu").textContent = `@page { size: ${y.w}mm ${y.h}mm; margin: 0; }`;
+  $("baski").style.cssText = `width: ${y.w}mm; height: ${y.h - .5}mm; gap: ${y.ara}mm; grid-template-columns: repeat(${y.sutun}, ${e}mm)`;
+  $("baski").replaceChildren(...Array.from({ length: n }, () => { const i = new Image(); i.src = veri; i.alt = ""; i.style.cssText = `width: ${e}mm; height: ${b}mm`; return i; }));
+  await Promise.all([...$("baski").children].map(i => i.decode()));
+  print();
+});
+$("indir").addEventListener("click", async () => {
+  const b = new Uint8Array(await (await Okul.gorselYaz(kes(), "image/jpeg", .95, parseInt($("sinir").value, 10) || 0)).arrayBuffer());
+  if (b[6] === 0x4a && b[7] === 0x46) { b[13] = 1; b[14] = b[16] = DPI >> 8; b[15] = b[17] = DPI & 255; }  // Dosyaya 300 dpi bilgisini yazar
+  Okul.indir(new Blob([b], { type: "image/jpeg" }), `fotograf-${$("olcu").value}.jpg`);
+  durum(`Fotoğraf indirildi (${Okul.boyutYaz(b.length)}).`);
+});
+$("olcu").addEventListener("change", () => { const m = s.x + s.en / 2; s.x = m - s.en / 2; ciz(); adetYaz(); });
+$("kagit").addEventListener("change", adetYaz);
+$("egim").addEventListener("input", () => { cevir(); ciz(); });
+$("dondur").addEventListener("click", () => { aci = (aci + 90) % 360; cevir(); sifirla(); });
+$("sifirla").addEventListener("click", sifirla);
+$("sec").addEventListener("click", () => $("dosya").click());
+$("dosya").addEventListener("change", async e => { await ac(e.target.files[0]); e.target.value = ""; });
+["dragover", "drop"].forEach(t => addEventListener(t, e => e.preventDefault()));
+$("birak").addEventListener("drop", e => ac(e.dataTransfer.files[0]));
+addEventListener("resize", ciz);
+adetYaz();
+})();
+</script>

@@ -99,3 +99,16 @@ h1, h2, h3, .marka { font-family: "Bricolage Grotesque", system-ui, "Segoe UI", 
   h1 { font-size: 16pt; margin-bottom: 6px; }
   .ust, .alt, .atla, .yazdirma { display: none !important; }
 }
+
+/* Dosya seçilen modüller */
+.birak { border: 2px dashed #93a6ac; border-radius: 10px; padding: 26px 20px; text-align: center; }
+.birak.ustunde { border-color: var(--vurgu); background: var(--vurgu-acik); }
+.birak .not { margin-bottom: 0; }
+.dosyalar { list-style: none; margin: 18px 0; padding: 0; }
+.dosyalar li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--cizgi); }
+.dosyalar .ad { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.dosyalar .ad small { display: block; color: var(--soluk); }
+.dosyalar button { padding: 7px 11px; }
+.durum { margin: 14px 0 0; }
+.durum.hata { color: var(--hata); }
+button:disabled { opacity: .45; cursor: default; }

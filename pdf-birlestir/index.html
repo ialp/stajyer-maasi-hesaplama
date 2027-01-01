@@ -1,0 +1,121 @@
+---
+layout: sayfa
+modul: true
+sira: 40
+kategori: Belge ve fotoğraf
+menu: PDF Birleştirme
+title: "PDF Birleştirme: Dosyaları Yüklemeden, Tarayıcıda"
+aciklama: "PDF dosyalarını ve fotoğrafları istediğiniz sırayla tek PDF'te birleştirin. Sayfa seçebilirsiniz. Dosyalar sunucuya yüklenmez, ücretsizdir."
+kisa: PDF ve fotoğrafları istediğiniz sırayla tek PDF yapın.
+anahtar: pdf birleştirici, pdf birleştir, evrak birleştirme, tarama, jpg pdf, resimden pdf, sayfa ayırma
+---
+<h1>PDF Birleştirme</h1>
+
+<section>
+  <div class="birak" id="birak">
+    <button type="button" class="ana" id="sec">PDF veya fotoğraf seç</button>
+    <input type="file" id="dosya" accept="application/pdf,image/jpeg,image/png" multiple hidden>
+    <p class="not">Dosyaları buraya da sürükleyebilirsiniz. Dosyalar bilgisayarınızdan çıkmaz.</p>
+  </div>
+  <ol class="dosyalar" id="liste"></ol>
+  <div id="alt" hidden>
+    <div class="alanlar"><label>Yeni dosyanın adı <input id="ad" value="birlestirilmis"></label></div>
+    <div class="satir altlik">
+      <button type="button" class="ana" id="birlestir">Birleştir ve indir</button>
+      <button type="button" id="temizle">Listeyi temizle</button>
+    </div>
+  </div>
+  <p class="durum" id="durum" role="status"></p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+<script src="{{ '/assets/ortak.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+let liste = [];
+const durum = (t, hata) => { $("durum").textContent = t; $("durum").classList.toggle("hata", !!hata); };
+
+async function ekle(dosyalar) {
+  const sorun = [];
+  durum("Dosyalar okunuyor…");
+  for (const f of dosyalar) {
+    try {
+      const veri = await f.arrayBuffer(), pdf = new TextDecoder("latin1").decode(veri.slice(0, 1024)).includes("%PDF");
+      if (pdf) {
+        const belge = await PDFLib.PDFDocument.load(veri);
+        liste.push({ ad: f.name, boyut: f.size, belge, sayfa: belge.getPageCount(), secim: "" });
+      } else if (/^image\/(jpeg|png)$/.test(f.type)) liste.push({ ad: f.name, boyut: f.size, dosya: f, sayfa: 1 });
+      else sorun.push(`${f.name}: yalnızca PDF, JPG ve PNG eklenebilir.`);
+    } catch (e) {
+      sorun.push(`${f.name}: ${/encrypt/i.test(e.message) ? "şifreli PDF birleştirilemez." : "açılamadı, dosya bozuk olabilir."}`);
+    }
+  }
+  ciz(); durum(sorun.join(" "), true);
+}
+// "1-3, 5" yazımını sayfa sıralarına çevirir; boşsa bütün sayfalar
+function sayfalar(x) {
+  const s = (x.secim || "").replace(/\s/g, "");
+  if (!s) return Array.from({ length: x.sayfa }, (_, i) => i);
+  const c = [];
+  for (const p of s.split(",").filter(Boolean)) {
+    const m = p.match(/^(\d+)(?:-(\d+))?$/), b = m && +m[1], e = m && +(m[2] || m[1]);
+    if (!m || b < 1 || e < b || e > x.sayfa) throw new Error(`${x.ad}: sayfa seçimi 1 ile ${x.sayfa} arasında olmalı. Örnek: 1-3, 5`);
+    for (let i = b; i <= e; i++) c.push(i - 1);
+  }
+  return c;
+}
+function ciz() {
+  $("alt").hidden = !liste.length;
+  $("liste").replaceChildren(...liste.map((x, i) => {
+    const li = document.createElement("li"), ad = document.createElement("span"), k = document.createElement("small");
+    ad.className = "ad"; ad.textContent = `${i + 1}. ${x.ad}`;
+    k.textContent = `${x.belge ? x.sayfa + " sayfa" : "fotoğraf"}, ${Okul.boyutYaz(x.boyut)}`; ad.append(k); li.append(ad);
+    if (x.belge && x.sayfa > 1) {
+      const g = document.createElement("input"); g.style.width = "150px"; g.placeholder = "Tüm sayfalar"; g.value = x.secim;
+      g.setAttribute("aria-label", `${x.ad} için sayfalar, örneğin 1-3, 5`); g.title = "Örnek: 1-3, 5";
+      g.addEventListener("input", () => { x.secim = g.value; }); li.append(g);
+    }
+    const dugme = (yazi, etiket, is, kapali) => { const b = document.createElement("button"); b.type = "button"; b.textContent = yazi; b.setAttribute("aria-label", `${x.ad}: ${etiket}`); b.disabled = kapali; b.addEventListener("click", is); li.append(b); };
+    const tasi = y => () => { [liste[i], liste[i + y]] = [liste[i + y], liste[i]]; ciz(); };
+    dugme("↑", "yukarı taşı", tasi(-1), i === 0); dugme("↓", "aşağı taşı", tasi(1), i === liste.length - 1);
+    dugme("Sil", "listeden çıkar", () => { liste.splice(i, 1); ciz(); });
+    return li;
+  }));
+}
+// Fotoğrafı yönünü düzelterek A4'e ortalar
+async function fotoEkle(hedef, f) {
+  const g = await createImageBitmap(f), olcek = Math.min(1, 2400 / Math.max(g.width, g.height)), t = document.createElement("canvas");
+  t.width = g.width * olcek; t.height = g.height * olcek;
+  const c = t.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, t.width, t.height); c.drawImage(g, 0, 0, t.width, t.height);
+  const r = await hedef.embedJpg(await (await Okul.gorselYaz(t, "image/jpeg", .9)).arrayBuffer());
+  const [en, boy] = r.width > r.height ? [841.89, 595.28] : [595.28, 841.89], o = Math.min((en - 40) / r.width, (boy - 40) / r.height);
+  hedef.addPage([en, boy]).drawImage(r, { x: (en - r.width * o) / 2, y: (boy - r.height * o) / 2, width: r.width * o, height: r.height * o });
+}
+$("birlestir").addEventListener("click", async () => {
+  $("birlestir").disabled = true;
+  try {
+    const secim = liste.map(x => x.belge ? sayfalar(x) : null);
+    durum("Birleştiriliyor…");
+    const hedef = await PDFLib.PDFDocument.create();
+    for (const [i, x] of liste.entries()) {
+      if (x.belge) (await hedef.copyPages(x.belge, secim[i])).forEach(s => hedef.addPage(s));
+      else await fotoEkle(hedef, x.dosya);
+    }
+    const sonuc = new Blob([await hedef.save()], { type: "application/pdf" });
+    Okul.indir(sonuc, ($("ad").value.trim().replace(/\.pdf$/i, "").replace(/[\\/:*?"<>|]/g, "-") || "birlestirilmis") + ".pdf");
+    durum(`${hedef.getPageCount()} sayfalık PDF indirildi (${Okul.boyutYaz(sonuc.size)}).`);
+  } catch (e) { durum(e.message.includes("sayfa seçimi") ? e.message : "Birleştirilemedi. Dosyalardan biri bozuk olabilir.", true); }
+  $("birlestir").disabled = false;
+});
+$("temizle").addEventListener("click", () => { liste = []; ciz(); durum(""); });
+$("sec").addEventListener("click", () => $("dosya").click());
+$("dosya").addEventListener("change", async e => { await ekle([...e.target.files]); e.target.value = ""; });
+["dragover", "drop"].forEach(t => addEventListener(t, e => e.preventDefault()));
+$("birak").addEventListener("dragover", () => $("birak").classList.add("ustunde"));
+$("birak").addEventListener("dragleave", () => $("birak").classList.remove("ustunde"));
+$("birak").addEventListener("drop", e => { $("birak").classList.remove("ustunde"); ekle([...e.dataTransfer.files]); });
+if (!window.PDFLib) { $("sec").disabled = true; durum("PDF aracı yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.", true); }
+})();
+</script>

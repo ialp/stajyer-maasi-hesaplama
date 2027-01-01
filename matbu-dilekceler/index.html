@@ -1,0 +1,159 @@
+---
+layout: sayfa
+modul: true
+sira: 30
+kategori: Öğrenci işleri
+menu: Matbu Dilekçeler
+title: "Veli Dilekçe Örnekleri: Kayıt, Nakil, Erteleme, Öğrenci Belgesi"
+aciklama: "Okul için hazır veli dilekçeleri: kayıt, nakil, isteğe bağlı kayıt, kayıt erteleme, sınıf tekrarı, öğrenci belgesi ve erken çıkış izni. Doldurun, yazdırın."
+kisa: Kayıt, nakil, erteleme, öğrenci belgesi gibi hazır veli dilekçeleri.
+anahtar: dilekçe, veli dilekçesi, kayıt, nakil, kayıt erteleme, isteğe bağlı kayıt, sınıf tekrarı, öğrenci belgesi, transkript, erken çıkış, okuldan alma, boş dilekçe
+---
+<link rel="stylesheet" href="{{ '/assets/belge.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<style>.duzen textarea { margin: 5px 0 0; font-weight: 400; } .secenek label { align-items: flex-start; } .secenek input { margin-top: 5px; }</style>
+<style id="sayfaYonu"></style>
+
+<h1>Matbu Dilekçeler</h1>
+
+<div class="duzen">
+  <section class="yazdirma">
+    <form id="form" autocomplete="off">
+      <div class="alanlar" style="grid-template-columns: 1fr">
+        <label>Dilekçe <select id="tur"></select></label>
+      </div>
+      <fieldset>
+        <legend>Kâğıt düzeni</legend>
+        <label><input type="radio" name="duzen" value="tek" checked> Dikey A4, tek dilekçe</label>
+        <label><input type="radio" name="duzen" value="ayni"> Yatay A4, iki aynı dilekçe</label>
+        <label><input type="radio" name="duzen" value="bos"> Yatay A4, 1. sütun dolu, 2. sütun boş</label>
+      </fieldset>
+
+      <div class="kagit-secim">
+        <h2>Bilgiler</h2>
+        <p class="not" style="margin: 0 0 14px">Boş bıraktığınız yerler noktalı çıkar.</p>
+        <div class="alanlar">
+          <label class="tam">Okul adı <input id="okul"></label>
+          <label>İl <input id="il"></label>
+          <label>İlçe <input id="ilce"></label>
+          <label class="tam" data-alan="konu">Konu <input id="konu"></label>
+          <label class="tam" data-alan="yazi">Dilekçe metni <textarea id="yazi"></textarea></label>
+          <label class="tam" data-alan="ogrenci">Öğrencinin adı soyadı <input id="ogrenci"></label>
+          <label data-alan="sinif">Sınıfı <input id="sinif"></label>
+          <label data-alan="numara">Numarası <input id="numara" inputmode="numeric"></label>
+          <label data-alan="dogum">Doğum tarihi <input id="dogum" type="date"></label>
+          <label data-alan="aile">Anne ve baba adı <input id="aile"></label>
+          <label class="tam" data-alan="eskiOkul">Kayıtlı olduğu okul <input id="eskiOkul"></label>
+          <label class="tam" data-alan="belgeTuru">İstenen belge
+            <select id="belgeTuru"><option value="öğrenci belgesinin">Öğrenci belgesi</option><option value="transkriptin (not dökümünün)">Transkript (not dökümü)</option><option value="öğrenim durum belgesinin">Öğrenim durum belgesi</option><option value="">Noktalı bırak</option></select>
+          </label>
+          <label data-alan="gun">Çıkış tarihi <input id="gun" type="date"></label>
+          <label data-alan="saat">Çıkış saati <input id="saat" type="time"></label>
+          <label class="tam" data-alan="neden">Neden <input id="neden"></label>
+          <label class="tam" data-alan="alici">Öğrenciyi teslim alacak kişi <input id="alici"></label>
+        </div>
+        <fieldset class="secenek" id="secenekler"></fieldset>
+        <div class="alanlar">
+          <label class="tam">Velinin adı soyadı <input id="veli"></label>
+          <label>Veli telefonu <input id="telefon" inputmode="tel"></label>
+          <label>Dilekçe tarihi <input id="tarih" type="date"></label>
+          <label class="tam">Veli adresi <input id="adres"></label>
+        </div>
+      </div>
+    </form>
+    <div class="satir">
+      <button type="button" class="ana" id="yazdir">Yazdır</button>
+      <button type="button" id="excel">Excel olarak indir</button>
+      <button type="button" id="temizle">Formu temizle</button>
+    </div>
+    <p class="not">Yazdırma penceresinde yön farklı görünürse <span id="yonAdi"></span> seçin. Okul adı, il ve ilçe bu tarayıcıda hatırlanır, öğrenci ve veli bilgileri saklanmaz.</p>
+  </section>
+  <div class="onizleme"><div class="kap"><div class="kagit-a4" id="kagit"></div></div></div>
+</div>
+
+<script src="{{ '/assets/ortak.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id), nokta = Okul.nokta;
+
+/* Yeni dilekçe eklemek için bu listeye bir kayıt ekleyin.
+   alan: formda görünecek kutular, secenek: işaretlenecek satırlar, metin: dilekçenin parçaları.
+   a(id, n) kutudaki değeri, kutu boşsa n adet noktayı verir. t(id) tarihi yazar. s() seçenek satırlarını verir. */
+const OKUL_OGRENCISI = a => `Okulunuz ${a("sinif", 14)} sınıfı ${a("numara", 12)} numaralı öğrencisi ${a("ogrenci", 44)} velisiyim.`;
+const KIMLIK = (a, t) => [["sol", `Öğrencinin adı soyadı: ${a("ogrenci", 50)}`], ["sol", `Doğum tarihi: ${t("dogum")}`], ["sol", `Anne ve baba adı: ${a("aile", 50)}`]];
+const DILEKCELER = {
+  belge: { ad: "Öğrenci belgesi isteme", grup: "Genel", alan: ["ogrenci", "sinif", "numara", "belgeTuru", "neden"], metin: (a) => [
+    ["paragraf", `${OKUL_OGRENCISI(a)} ${a("neden", 40)} için kullanılmak üzere öğrencime ait ${a("belgeTuru", 40)} verilmesini arz ederim.`]] },
+  cikis: { ad: "Erken çıkış izni", grup: "Genel", alan: ["ogrenci", "sinif", "numara", "gun", "saat", "neden", "alici"], metin: (a, t) => [
+    ["paragraf", `${OKUL_OGRENCISI(a)} Öğrencimin ${t("gun")} tarihinde saat ${a("saat", 10)} itibarıyla ${a("neden", 36)} nedeniyle okuldan ayrılmasına izin verilmesini arz ederim.`],
+    ["bosluk", 1], ["sol", `Öğrenciyi teslim alacak kişi: ${a("alici", 44)}`]] },
+  genel: { ad: "Boş dilekçe (metni siz yazın)", grup: "Genel", alan: ["konu", "yazi"], metin: (a) => [
+    ["sol", `Konu: ${a("konu", 70)}`], ["bosluk", 1], ["paragraf", a("yazi", 420)]] },
+  kayit: { ad: "Kayıt", grup: "Kayıt ve nakil", alan: ["ogrenci", "dogum", "aile", "sinif"], baslik: "Ekler", secenek: ["Yerleşim yeri belgesi", "Nüfus kayıt örneği", "Aynı adreste oturanlar belgesi", "Elektrik, su veya doğal gaz faturası"], metin: (a, t, s) => [
+    ...KIMLIK(a, t), ["sol", `Sınıfı: ${a("sinif", 20)}`], ["bosluk", 1],
+    ["paragraf", "Bilgileri yukarıda yazılı öğrencinin velisiyim. Adresimizi gösteren belgeleri ekte sunuyorum. Adres bilgilerimiz doğrulanarak öğrencimin okulunuza kesin kaydının yapılmasını arz ederim."],
+    ["bosluk", 1], ["sol", "Ekler:"], ...s(), ["bosluk", 1], ["sol", "Okul idaresi doldurur:   Adres doğrulandı (    )   Doğrulanamadı (    )"]] },
+  nakil: { ad: "Nakil", grup: "Kayıt ve nakil", alan: ["ogrenci", "dogum", "aile", "sinif", "eskiOkul"], baslik: "Nakil gerekçesi", secenek: ["Adresimiz okulunuzun kayıt alanı içindedir.", "Kayıt alanı dışından, boş kontenjan için başvuruyorum.", "Diğer: " + nokta(60)], metin: (a, t, s) => [
+    ...KIMLIK(a, t), ["sol", `Sınıfı: ${a("sinif", 20)}`], ["sol", `Kayıtlı olduğu okul: ${a("eskiOkul", 54)}`], ["bosluk", 1],
+    ["paragraf", "Bilgileri yukarıda yazılı öğrencinin velisiyim. Öğrencimin, aşağıda işaretlediğim gerekçeyle okulunuza naklinin yapılmasını arz ederim."], ["bosluk", 1], ...s()] },
+  istege: { ad: "İsteğe bağlı 1. sınıf kaydı (66-68 ay)", grup: "İlkokul", alan: ["ogrenci", "dogum", "aile"], metin: (a, t) => [
+    ...KIMLIK(a, t), ["bosluk", 1],
+    ["paragraf", "Bilgileri yukarıda yazılı çocuğun velisiyim. Çocuğum, kaydın yapılacağı yılın eylül ayı sonunda 66, 67 veya 68 aylık olacaktır. Okulunuzun birinci sınıfına kaydedilmesini istiyorum. Gereğini arz ederim."]] },
+  erteleme: { ad: "1. sınıf kaydını erteleme (69-71 ay)", grup: "İlkokul", alan: ["ogrenci", "dogum", "aile"], baslik: "İstek", secenek: ["Birinci sınıf kaydının bir yıl ertelenmesini istiyorum.", "Okul öncesi eğitime yönlendirilmesini istiyorum."], metin: (a, t, s) => [
+    ...KIMLIK(a, t), ["bosluk", 1],
+    ["paragraf", "Bilgileri yukarıda yazılı çocuğun velisiyim. Çocuğum, kaydın yapılacağı yılın eylül ayı sonunda 69, 70 veya 71 aylık olacaktır. Aşağıda işaretlediğim isteğimin yerine getirilmesini arz ederim."], ["bosluk", 1], ...s()] },
+  tekrar: { ad: "Sınıf tekrarı", grup: "İlkokul", alan: ["ogrenci", "sinif", "numara"], metin: (a) => [
+    ["paragraf", `${OKUL_OGRENCISI(a)} Öğrencimin öğrenim durumu hakkında okulunuzca bilgilendirildim. Beklenen yeterlilik düzeyine ulaşamadığı değerlendirildiği için sınıf tekrarı yapmasını istiyorum.`],
+    ["paragraf", "Sınıf tekrarının ilkokul süresince yalnızca bir defa yapılabileceğini biliyorum. Gereğini arz ederim."]] }
+};
+
+for (const [k, d] of Object.entries(DILEKCELER)) {
+  let g = [...$("tur").children].find(x => x.label === d.grup);
+  if (!g) { g = document.createElement("optgroup"); g.label = d.grup; $("tur").append(g); }
+  g.append(new Option(d.ad, k));
+}
+function belge(bos) {
+  const d = DILEKCELER[$("tur").value];
+  const a = (id, n) => (bos ? "" : $(id).value.trim().replace(/[ \t]+/g, " ")) || nokta(n);
+  const t = id => !bos && $(id).value ? $(id).value.split("-").reverse().join("/") : "......./......./20....";
+  const s = () => d.secenek.map((x, i) => ["sol", `${!bos && $("sec" + i)?.checked ? "( X )" : "(    )"} ${x}`]);
+  const okul = $("okul").value.trim().replace(/\s+/g, " ").replace(/\s*müdürlüğü(ne)?$/i, "") || nokta(50);
+  const yer = [$("ilce").value.trim(), $("il").value.trim()].filter(Boolean).join(" / ");
+  return [["okul", `${okul} MÜDÜRLÜĞÜNE`, yer], ["bosluk", 1.5], ...d.metin(a, t, s), ["bosluk", 1.5],
+    ["sag", t("tarih")], ["sag", `Veli adı soyadı: ${a("veli", 34)}`], ["sag", `Telefon: ${a("telefon", 34)}`], ["sag", `İmza: ${nokta(34)}`],
+    ["bosluk", 1], ["sol", `Adres: ${a("adres", 100)}`]];
+}
+const duzen = () => document.querySelector('input[name="duzen"]:checked').value;
+const belgeler = () => ({ tek: [belge()], ayni: [belge(), belge()], bos: [belge(), belge(true)] })[duzen()];
+function turDegisti() {
+  const d = DILEKCELER[$("tur").value];
+  document.querySelectorAll("[data-alan]").forEach(e => { e.hidden = !d.alan.includes(e.dataset.alan); });
+  $("secenekler").hidden = !d.secenek;
+  $("secenekler").replaceChildren();
+  if (d.secenek) {
+    const l = document.createElement("legend"); l.textContent = d.baslik; $("secenekler").append(l);
+    d.secenek.forEach((x, i) => { const e = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.id = "sec" + i; e.append(c, " " + x.replace(/\.{4,}/, "").trim()); $("secenekler").append(e); });
+  }
+  guncelle();
+}
+function guncelle() {
+  const yatay = duzen() !== "tek";
+  Okul.ciz($("kagit"), belgeler());
+  $("sayfaYonu").textContent = `@page { size: A4 ${yatay ? "landscape" : "portrait"}; margin: 0; }`;
+  $("yonAdi").textContent = yatay ? "Yatay" : "Dikey";
+  Okul.okulSakla();
+}
+$("tur").addEventListener("change", turDegisti);
+$("form").addEventListener("input", e => { if (e.target.id !== "tur") guncelle(); });
+$("form").addEventListener("submit", e => e.preventDefault());
+$("yazdir").addEventListener("click", () => print());
+$("excel").addEventListener("click", () => Okul.indir(Okul.xlsx(belgeler()), `dilekce-${$("tur").value}.xlsx`));
+$("temizle").addEventListener("click", () => {
+  const tur = $("tur").value, d = duzen();
+  $("form").reset(); $("tur").value = tur; document.querySelector(`input[name="duzen"][value="${d}"]`).checked = true;
+  Okul.okulGetir(); turDegisti();
+});
+Okul.okulGetir();
+turDegisti();
+})();
+</script>

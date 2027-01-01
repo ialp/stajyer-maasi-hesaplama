@@ -1,0 +1,99 @@
+---
+layout: sayfa
+modul: true
+sira: 50
+kategori: Belge ve fotoğraf
+menu: Resim Dönüştürme ve Küçültme
+title: "Resim Formatı Değiştirme ve Küçültme: JPG, PNG, WebP"
+aciklama: "Resimleri JPG, PNG veya WebP'ye çevirin, boyutunu küçültün. Birden çok resim aynı anda dönüşür. Resimler sunucuya yüklenmez."
+kisa: Resimleri JPG, PNG veya WebP'ye çevirin, dosya boyutunu küçültün.
+anahtar: resim formatı değiştirme, jpg, jpeg, png, webp, heic, fotoğraf küçültme, resim boyutlandırma, KB küçültme, e-okul fotoğraf
+---
+<h1>Resim Dönüştürme ve Küçültme</h1>
+
+<section>
+  <div class="birak" id="birak">
+    <button type="button" class="ana" id="sec">Resim seç</button>
+    <input type="file" id="dosya" accept="image/*" multiple hidden>
+    <p class="not">Birden çok resim seçebilir, buraya da sürükleyebilirsiniz. Resimler bilgisayarınızdan çıkmaz.</p>
+  </div>
+  <div class="alanlar" style="margin-top: 20px">
+    <label>Yeni biçim <select id="tip"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
+    <label>En uzun kenar <select id="kenar"><option value="0">Değiştirme</option><option value="2560">2560 piksel</option><option value="1920">1920 piksel</option><option value="1280">1280 piksel</option><option value="800">800 piksel</option><option value="400">400 piksel</option></select></label>
+    <label id="sinirAlan">En fazla boyut (KB) <input id="sinir" inputmode="numeric" placeholder="Sınır yok"></label>
+  </div>
+  <ul class="dosyalar" id="liste"></ul>
+  <div class="satir" id="alt" hidden>
+    <button type="button" class="ana" id="donustur">Dönüştür ve indir</button>
+    <button type="button" id="temizle">Listeyi temizle</button>
+  </div>
+  <p class="durum" id="durum" role="status"></p>
+</section>
+
+<script src="{{ '/assets/ortak.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id), UZANTI = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+let liste = [];
+const durum = (t, hata) => { $("durum").textContent = t; $("durum").classList.toggle("hata", !!hata); };
+
+async function ekle(dosyalar) {
+  const sorun = [];
+  durum("Resimler okunuyor…");
+  for (const f of dosyalar) {
+    try { const g = await createImageBitmap(f); liste.push({ f, en: g.width, boy: g.height, not: "" }); g.close(); }
+    catch (e) { sorun.push(`${f.name} açılamadı.` + (/\.hei[cf]$/i.test(f.name) ? " iPhone'un HEIC resimleri yalnızca Safari'de açılır." : "")); }
+  }
+  ciz(); durum(sorun.join(" "), true);
+}
+function ciz() {
+  $("alt").hidden = !liste.length;
+  $("sinirAlan").hidden = $("tip").value === "image/png";
+  $("liste").replaceChildren(...liste.map((x, i) => {
+    const li = document.createElement("li"), ad = document.createElement("span"), k = document.createElement("small"), b = document.createElement("button");
+    ad.className = "ad"; ad.textContent = x.f.name; k.textContent = `${x.en} × ${x.boy} piksel, ${Okul.boyutYaz(x.f.size)}${x.not}`; ad.append(k);
+    b.type = "button"; b.textContent = "Sil"; b.setAttribute("aria-label", `${x.f.name}: listeden çıkar`); b.addEventListener("click", () => { liste.splice(i, 1); ciz(); });
+    li.append(ad, b); return li;
+  }));
+}
+async function cevir(x) {
+  const tip = $("tip").value, kenar = +$("kenar").value, g = await createImageBitmap(x.f), t = document.createElement("canvas");
+  const o = kenar ? Math.min(1, kenar / Math.max(g.width, g.height)) : 1;
+  t.width = Math.max(1, Math.round(g.width * o)); t.height = Math.max(1, Math.round(g.height * o));
+  const c = t.getContext("2d"); c.imageSmoothingQuality = "high";
+  if (tip === "image/jpeg") { c.fillStyle = "#fff"; c.fillRect(0, 0, t.width, t.height); }  // JPG saydamlık tutmaz
+  c.drawImage(g, 0, 0, t.width, t.height); g.close();
+  return Okul.gorselYaz(t, tip, .9, parseInt($("sinir").value, 10) || 0);
+}
+$("donustur").addEventListener("click", async () => {
+  $("donustur").disabled = true;
+  try {
+    const uz = UZANTI[$("tip").value], cikan = {}; let once = 0, sonra = 0;
+    for (const [i, x] of liste.entries()) {
+      durum(`Dönüştürülüyor: ${i + 1} / ${liste.length}`);
+      const b = await cevir(x), kok = x.f.name.replace(/\.[^.]+$/, ""); let ad = `${kok}.${uz}`;
+      for (let n = 2; cikan[ad]; n++) ad = `${kok}-${n}.${uz}`;
+      cikan[ad] = b; once += x.f.size; sonra += b.size; x.not = `, yeni boyut ${Okul.boyutYaz(b.size)}`;
+    }
+    const adlar = Object.keys(cikan);
+    if (adlar.length === 1) Okul.indir(cikan[adlar[0]], adlar[0]);
+    else {
+      const veri = {}; for (const a of adlar) veri[a] = new Uint8Array(await cikan[a].arrayBuffer());
+      Okul.indir(new Blob([Okul.zip(veri)], { type: "application/zip" }), "resimler.zip");
+    }
+    ciz(); durum(`${adlar.length} resim ${adlar.length > 1 ? "ZIP olarak " : ""}indirildi. Toplam ${Okul.boyutYaz(once)} iken ${Okul.boyutYaz(sonra)} oldu.`);
+  } catch (e) { durum(e.message.startsWith("Tarayıcınız") ? e.message : "Dönüştürülemedi. Resim çok büyük olabilir, en uzun kenarı küçültüp deneyin.", true); }
+  $("donustur").disabled = false;
+});
+$("tip").addEventListener("change", ciz);
+$("temizle").addEventListener("click", () => { liste = []; ciz(); durum(""); });
+$("sec").addEventListener("click", () => $("dosya").click());
+$("dosya").addEventListener("change", async e => { await ekle([...e.target.files]); e.target.value = ""; });
+["dragover", "drop"].forEach(t => addEventListener(t, e => e.preventDefault()));
+$("birak").addEventListener("dragover", () => $("birak").classList.add("ustunde"));
+$("birak").addEventListener("dragleave", () => $("birak").classList.remove("ustunde"));
+$("birak").addEventListener("drop", e => { $("birak").classList.remove("ustunde"); ekle([...e.dataTransfer.files]); });
+ciz();
+})();
+</script>
