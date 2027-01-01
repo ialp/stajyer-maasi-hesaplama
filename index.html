@@ -30,9 +30,10 @@ aciklama: "Okul müdürleri ve müdür yardımcıları için ücretsiz araçlar:
   </li>
 {%- endfor %}
 </ul>
-<p class="yok" id="yok" hidden>Bu aramaya uyan araç yok. Daha kısa bir kelime deneyin ya da <button type="button" class="metin" id="temizle">aramayı temizleyin</button>.</p>
+<p class="yok" id="yok" hidden>Bu aramaya uyan araç yok. Daha kısa bir kelime deneyin ya da <button type="button" class="metin" id="temizle">aramayı temizleyin</button>. Aradığınız araç yoksa <a href="{{ '/arac-talebi/' | relative_url }}">yazın, ekleyelim</a>.</p>
 <p class="ses" id="durum" role="status"></p>
 
+<p class="talep">Aradığınız araç yok mu? <a href="{{ '/arac-talebi/' | relative_url }}">Araç talebi yazın</a></p>
 <p class="guven">Girdiğiniz öğrenci bilgileri bir sunucuya gönderilmez, kullandığınız tarayıcıda kalır.</p>
 
 <script>

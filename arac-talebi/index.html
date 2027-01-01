@@ -1,0 +1,71 @@
+---
+layout: sayfa
+title: "Araç Talebi"
+aciklama: "Okulda kolaylaştırılmasını istediğiniz işi yazın, uygun olanları Okul Araçları'na ekleyelim. Üyelik gerekmez."
+---
+<h1>Araç talebi</h1>
+
+<section id="talep">
+  <form id="form" novalidate>
+    <label for="is">Hangi işi kolaylaştıralım?</label>
+    <textarea id="is" rows="6" maxlength="2000" required aria-describedby="isNot hata"></textarea>
+    <p class="not" id="isNot">Bu işi şu an nasıl yaptığınızı da yazarsanız daha kolay anlarız. Öğrenci adı veya bilgisi yazmayın.</p>
+    <label class="eposta">E-posta adresiniz (size dönmemizi isterseniz)
+      <input id="eposta" type="email" autocomplete="email" maxlength="200" aria-describedby="hata">
+    </label>
+    <div class="tuzak" aria-hidden="true"><label>Burayı boş bırakın <input id="tuzak" tabindex="-1" autocomplete="off"></label></div>
+    <p class="durum hata" id="hata" role="alert"></p>
+    <div class="satir altlik"><button class="ana" id="gonder">Talebi gönder</button></div>
+  </form>
+  <p class="not">Yazdıklarınız Google Formlar üzerinden site sahibine iletilir, sitede yayımlanmaz. Gönderemezseniz <a href="https://forms.gle/3rWS6h6xUuryDHXi8" target="_blank" rel="noopener">formu Google'da açın</a>.</p>
+</section>
+
+<section id="tamam" tabindex="-1" hidden>
+  <h2>Talebiniz gönderildi</h2>
+  <p>Teşekkürler. E-posta adresinizi yazdıysanız gerektiğinde oradan dönüş yapılır.</p>
+  <div class="satir"><button type="button" id="yeni">Başka bir talep yaz</button></div>
+</section>
+
+<style>
+  #talep, #tamam { max-width: 720px; }
+  #is { display: block; margin-top: 5px; resize: vertical; }
+  .eposta { margin-top: 18px; max-width: 420px; }
+  .tuzak { position: absolute; left: -9999px; }
+  #hata:empty { display: none; }
+</style>
+
+<script>
+(() => {
+  // Google Formlar'daki soruların numaraları. Formda soru silinip yeniden eklenirse buradan güncelleyin.
+  const ADRES = "https://docs.google.com/forms/d/e/1FAIpQLSexcyHPGnzk4l8vBuRSslqYPvPvVB3fq1v8naiqmm48xToU_Q/formResponse";
+  const IS = "entry.1675647562", EPOSTA = "entry.232524967";
+  const $ = id => document.getElementById(id);
+
+  function hata(metin, alan) {
+    $("hata").textContent = metin;
+    if (alan) { alan.setAttribute("aria-invalid", "true"); alan.focus(); }
+  }
+  function bitti() {
+    $("form").reset();
+    $("talep").hidden = true; $("tamam").hidden = false; $("tamam").focus();
+  }
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    hata(""); $("is").removeAttribute("aria-invalid"); $("eposta").removeAttribute("aria-invalid");
+    const is = $("is").value.trim(), eposta = $("eposta").value.trim();
+    if (!is) return hata("Hangi işi kolaylaştıralım, birkaç kelimeyle yazın.", $("is"));
+    if (!$("eposta").checkValidity()) return hata("E-posta adresini kontrol edin, örneğin ad@okul.com.", $("eposta"));
+    if ($("tuzak").value) return bitti(); // Gizli alanı yalnızca botlar doldurur
+    $("gonder").disabled = true; $("gonder").textContent = "Gönderiliyor";
+    try {
+      // Google yanıtı okutmaz (no-cors); yalnızca bağlantı hatası yakalanabilir
+      await fetch(ADRES, { method: "POST", mode: "no-cors", credentials: "omit", body: new URLSearchParams({ [IS]: is, [EPOSTA]: eposta }) });
+      bitti();
+    } catch {
+      hata("Gönderilemedi. İnternet bağlantınızı kontrol edip yeniden deneyin ya da aşağıdan formu Google'da açın.");
+    }
+    $("gonder").disabled = false; $("gonder").textContent = "Talebi gönder";
+  });
+  $("yeni").addEventListener("click", () => { $("tamam").hidden = true; $("talep").hidden = false; $("is").focus(); });
+})();
+</script>

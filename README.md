@@ -1,6 +1,6 @@
 # Okul Araçları
 
-Okul müdürleri ve müdür yardımcıları için ücretsiz, açık kaynaklı araçlar. Her şey tarayıcıda çalışır, girilen bilgiler bir sunucuya gönderilmez.
+Okul müdürleri ve müdür yardımcıları için ücretsiz, açık kaynaklı araçlar. Her şey tarayıcıda çalışır, girilen bilgiler bir sunucuya gönderilmez. Tek istisna araç talebi sayfasıdır, yazılanlar Google Formlar'a iletilir.
 
 ## Yeni modül ekleme
 
@@ -30,6 +30,7 @@ Modül birkaç dakika içinde menüye, ana sayfaya ve site haritasına kendiliğ
 - `_config.yml`: site adı ve genel ayarlar
 - `_layouts/sayfa.html`: ortak menü, başlık ve alt bölüm
 - `assets/stil.css`: ortak görünüm
+- `arac-talebi/index.html`: araç talebi formu. Google formundaki sorular silinip yeniden eklenirse dosyadaki `entry.` numaraları da değişmelidir
 
 ## Katkı ve lisans
 

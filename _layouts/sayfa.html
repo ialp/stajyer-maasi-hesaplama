@@ -38,6 +38,7 @@
         {%- for m in moduller %}
         <a href="{{ m.url | relative_url }}"{% if page.url == m.url %} aria-current="page"{% endif %}>{{ m.menu | default: m.title }}</a>
         {%- endfor %}
+        <a class="ayri" href="{{ '/arac-talebi/' | relative_url }}"{% if page.url == "/arac-talebi/" %} aria-current="page"{% endif %}>Araç talebi</a>
       </nav>
     </details>
   </div>
@@ -48,6 +49,7 @@
 </main>
 
 <footer class="alt">
+  {% if page.url != "/" and page.url != "/arac-talebi/" %}<p><a href="{{ '/arac-talebi/' | relative_url }}">Araç talebi yazın</a></p>{% endif %}
   <p>Açık kaynaklı ve ücretsizdir. MIT lisansıyla isteyen istediği gibi kullanabilir, değiştirebilir ve paylaşabilir.</p>
   <p>İndirin, geliştirmek isteyen geliştirsin: <a href="{{ site.depo }}">GitHub deposu</a> · <a href="{{ site.profil }}">GitHub profilim (ialp)</a></p>
 </footer>

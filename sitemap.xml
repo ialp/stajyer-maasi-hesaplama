@@ -7,4 +7,5 @@
 {%- for m in moduller %}
   <url><loc>{{ m.url | absolute_url }}</loc></url>
 {%- endfor %}
+  <url><loc>{{ '/arac-talebi/' | absolute_url }}</loc></url>
 </urlset>
