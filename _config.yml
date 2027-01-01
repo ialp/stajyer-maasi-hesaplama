@@ -1,5 +1,7 @@
 title: Okul Araçları
 description: Öğretmenler ve okullar için ücretsiz, açık kaynaklı hesaplama ve takip araçları.
+url: https://okul.isaalp.com
+baseurl: ""
 timezone: Europe/Istanbul
 depo: https://github.com/ialp/stajyer-maasi-hesaplama
 profil: https://github.com/ialp
